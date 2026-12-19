@@ -203,6 +203,17 @@ questions() {
 }
 
 # ── 2. packages ──────────────────────────────────────────────────────────
+pacman_retry() {  # pacman_retry <pacman args>: a stalled mirror shouldn't end the install
+    local try
+    for try in 1 2 3 4; do
+        root pacman "$@" && return 0
+        (( try < 4 )) || break
+        warn "pacman hit a download problem (try $try of 4); retrying in $((try * 15)) s"
+        sleep $((try * 15))
+    done
+    return 1
+}
+
 enable_multilib() {
     if grep -qE '^\[multilib\]' /etc/pacman.conf; then ok "multilib already enabled"; return; fi
     root cp /etc/pacman.conf "/etc/pacman.conf.bak-$STAMP"
@@ -256,7 +267,7 @@ packages() {
     [[ $WANT_COSMIC == y ]] && groups+=(cosmic)
 
     [[ $WANT_GAMING == y ]] && enable_multilib
-    root pacman -Syu --noconfirm
+    pacman_retry -Syu --noconfirm || die "Couldn't update the system (mirror trouble? try: sudo pacman -Syu)"
 
     local all=() g
     for g in "${groups[@]}"; do mapfile -t -O "${#all[@]}" all < <(pkgs "$g"); done
@@ -287,7 +298,8 @@ packages() {
         ok "replaced ${swap[*]} with PipeWire (works with every desktop)"
     fi
     # --ask 4: say yes when a package replaces a conflicting one
-    root pacman -S --needed --noconfirm --ask 4 "${repo[@]}"
+    pacman_retry -S --needed --noconfirm --ask 4 "${repo[@]}" \
+        || die "Package download kept failing; check the connection or mirrors, then run ./install.sh again"
 
     if (( ${#aur[@]} )); then
         install_yay
