@@ -2,4 +2,4 @@
 firefox chromium google-chrome libreoffice-fresh qbittorrent transmission-qt
 freecad openscad vscodium-bin zoom
 cups cups-pk-helper system-config-printer
-utserver gtk2
+# Not here any more: utserver (uTorrent server) was removed from the AUR.

@@ -304,13 +304,20 @@ packages() {
     if (( ${#aur[@]} )); then
         install_yay
         local helper; helper="$(command -v yay || command -v paru)"
-        # one at a time, so one broken AUR package doesn't stop the rest
-        for p in "${aur[@]}"; do
-            # a -bin package counts as present if its source-built twin is installed
-            if pacman -Q "$p" >/dev/null 2>&1 || pacman -Q "${p%-bin}" >/dev/null 2>&1; then continue; fi
-            run "$helper" -S --needed --noconfirm --answerdiff None --answerclean None --removemake "$p" \
-                || warn "AUR package $p failed to build; install it later with: yay -S $p"
+        # one at a time, so one broken AUR package doesn't stop the rest; anything that fails
+        # gets a second go at the end (it may need an AUR package that came later, e.g. bluej
+        # needs java21-openjfx-bin)
+        local failed=() pass
+        for pass in 1 2; do
+            if (( pass == 2 )); then (( ${#failed[@]} )) || break; aur=("${failed[@]}"); failed=(); fi
+            for p in "${aur[@]}"; do
+                # a -bin package counts as present if its source-built twin is installed
+                if pacman -Q "$p" >/dev/null 2>&1 || pacman -Q "${p%-bin}" >/dev/null 2>&1; then continue; fi
+                run "$helper" -S --needed --noconfirm --answerdiff None --answerclean None --removemake "$p" \
+                    || failed+=("$p")
+            done
         done
+        for p in "${failed[@]}"; do warn "AUR package $p failed to build; install it later with: yay -S $p"; done
     fi
     install_tide_island
     ok "Packages done"
