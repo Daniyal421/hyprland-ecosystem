@@ -587,7 +587,7 @@ nexus_setup() {
     done
     ok "Voices (Kitten downloads itself on first run)"
 
-    root systemctl start ollama.service
+    root systemctl start ollama.service 2>/dev/null || warn "couldn't start Ollama now (it starts on the next boot)"
     if (( ! DRY )); then for _ in $(seq 30); do curl -fs http://127.0.0.1:11434/api/version >/dev/null && break; sleep 1; done; fi
     local models=("${OLLAMA_MODELS[@]}")
     [[ "${WANT_EXTRA_MODELS:-n}" == y ]] && models+=("${EXTRA_MODELS[@]}")
