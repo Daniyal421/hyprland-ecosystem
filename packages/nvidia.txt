@@ -1,0 +1,2 @@
+# Added automatically when an NVIDIA GPU is found.
+nvidia-open-dkms nvidia-utils libva-nvidia-driver cuda cudnn ollama-cuda

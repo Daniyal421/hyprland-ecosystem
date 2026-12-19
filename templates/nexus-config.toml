@@ -1,0 +1,39 @@
+version = 1
+
+[companion]
+location = "@LOCATION@"
+
+[proactive]
+small_talk_per_day = 6
+small_talk_gap_minutes = 25
+small_talk_hours = "09:00-01:00"
+
+[general]
+personality = "femboy"
+
+[voice.tts]
+kokoro_voice = "af_heart*0.6+af_bella*0.3+am_puck*0.1"
+speed = 1.0
+pitch = 0.0
+engine = "@CUTE_ENGINE@"
+supertonic_voice = "F2"
+kitten_voice = "danny*0.5+serena*0.5"
+elevenlabs_voice_id = "@ELEVENLABS_VOICE_ID@"
+local_fallback = "kitten"
+
+[voice.stt]
+executable = "~/whisper.cpp/build-cuda/bin/whisper-cli"
+model_path = "~/whisper.cpp/models/ggml-small.en-q5_1.bin"
+
+[modes]
+current = "cute"
+
+[modes.cute]
+engine = "@CUTE_ENGINE@"
+personality = "femboy"
+kitten_voice = "danny*0.5+serena*0.5"
+pitch = 0.0
+speed = 1.0
+
+[notifications]
+muted = false

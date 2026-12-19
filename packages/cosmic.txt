@@ -1,0 +1,5 @@
+# Optional (asked at setup, default no). The COSMIC desktop as a second session.
+cosmic-app-library cosmic-applets cosmic-bg cosmic-comp cosmic-files cosmic-greeter cosmic-idle cosmic-initial-setup
+cosmic-launcher cosmic-monitor cosmic-notifications cosmic-osd cosmic-panel cosmic-player cosmic-randr
+cosmic-screenshot cosmic-session cosmic-settings cosmic-settings-daemon cosmic-sound-theme cosmic-store
+cosmic-terminal cosmic-text-editor cosmic-wallpapers cosmic-workspaces xdg-desktop-portal-cosmic

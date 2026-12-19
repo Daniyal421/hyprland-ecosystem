@@ -1,0 +1,8 @@
+# Always installed. Command-line essentials, shell, networking, Bluetooth, power.
+# (The kernel, bootloader and firmware come from archinstall; CPU microcode and kernel
+#  headers are picked automatically.)
+base-devel git github-cli sudo wget rsync unzip unrar tree vim nano htop btop fastfetch tmux
+fish starship kitty uv cmake perl python
+networkmanager network-manager-applet iwd wpa_supplicant bluez bluez-utils
+power-profiles-daemon zram-generator smartmontools usbutils sof-firmware
+xdg-user-dirs xdg-utils

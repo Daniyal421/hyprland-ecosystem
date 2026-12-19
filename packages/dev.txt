@@ -1,0 +1,3 @@
+# Optional (asked at setup). Development tools.
+docker docker-compose jdk-openjdk leiningen protobuf rpm-tools cloudflared
+bluej java21-openjfx-bin archlinux-java-run

@@ -1,0 +1,2 @@
+# Optional (asked at setup). Needs the multilib repo, which setup offers to enable.
+steam wine prismlauncher eden protonup-qt-bin

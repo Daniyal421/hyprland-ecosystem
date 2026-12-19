@@ -1,0 +1,29 @@
+{
+  "clockFormat": "24",
+  "dynamicIslandLeftSwipeItems": [
+    "cpu",
+    "ram",
+    "cava",
+    "time",
+    "volume",
+    "weather",
+    "battery"
+  ],
+  "dynamicIslandPrimaryAction": "toggleExpandedPlayer",
+  "dynamicIslandPrimaryButton": 2,
+  "dynamicIslandSecondaryAction": "toggleControlCenter",
+  "dynamicIslandSecondaryButton": 3,
+  "heroFontFamily": "JetBrainsMono Nerd Font",
+  "hoverExpandAction": 2,
+  "iconFontFamily": "JetBrainsMono Nerd Font",
+  "islandAutoHideEnabled": false,
+  "islandBackgroundOpacity": 100,
+  "textFontFamily": "JetBrainsMono Nerd Font",
+  "timeFontFamily": "JetBrainsMono Nerd Font",
+  "tlpPermissionMode": "ask",
+  "tlpSudoPassword": null,
+  "wallpaperLibraryPath": "@HOME@/Pictures/Wallpapers",
+  "wallpaperPywalEnabled": true,
+  "wallpaperTransitionType": "random",
+  "weatherLocation": "@CITY@"
+}

@@ -1,0 +1,5 @@
+# Optional (asked at setup). Everyday apps.
+firefox chromium google-chrome libreoffice-fresh qbittorrent transmission-qt
+freecad openscad vscodium-bin zoom
+cups cups-pk-helper system-config-printer
+utserver gtk2

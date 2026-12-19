@@ -1,0 +1,3 @@
+# Always installed. What NEXUS (the voice assistant) needs. ollama-cuda is added on NVIDIA.
+ollama python python-pip portaudio ffmpeg libnotify jq
+claude-code

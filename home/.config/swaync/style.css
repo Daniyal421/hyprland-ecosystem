@@ -1,0 +1,311 @@
+/* swaync — styled to match tide-island (Apple palette, JetBrainsMono Nerd Font).
+   swaync loads its own stylesheet first; this only overrides the look. */
+
+:root {
+  --cc-bg: rgba(18, 18, 20, 0.95);
+  --noti-border-color: rgba(255, 255, 255, 0.07);
+  --noti-bg: 28, 28, 30;                 /* #1c1c1e */
+  --noti-bg-alpha: 0.88;
+  --noti-bg-darker: rgb(22, 22, 24);
+  --noti-bg-hover: rgb(44, 44, 46);      /* #2c2c2e */
+  --noti-bg-focus: rgba(58, 58, 60, 0.7);
+  --noti-close-bg: rgba(255, 255, 255, 0.08);
+  --noti-close-bg-hover: rgba(255, 255, 255, 0.16);
+  --text-color: rgb(245, 245, 247);      /* #f5f5f7 */
+  --text-color-disabled: rgba(245, 245, 247, 0.45);
+  --bg-selected: rgb(10, 132, 255);      /* #0a84ff */
+  --notification-icon-size: 44px;
+  --notification-group-icon-size: 26px;
+  --border-radius: 18px;
+  --notification-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.35);
+  --font-size-body: 13px;
+  --font-size-summary: 14px;
+}
+
+* {
+  font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", sans-serif;
+}
+
+/* ── popups ─────────────────────────────────────────────────────────────── */
+.floating-notifications .notification-row {
+  padding: 4px 10px;
+}
+
+.notification-row .notification-background {
+  padding: 3px;
+}
+
+.notification-row .notification-background .notification {
+  border-radius: var(--border-radius);
+  border: 1px solid var(--noti-border-color);
+  background-color: rgba(28, 28, 30, 0.96);
+  box-shadow: var(--notification-shadow);
+  padding: 0;
+}
+
+/* the default theme paints extra translucent layers; keep only the card */
+.notification-row,
+.notification-row .notification-background,
+.floating-notifications {
+  background: transparent;
+}
+
+.notification-row .notification-background .notification .notification-default-action {
+  border-radius: var(--border-radius);
+  padding: 12px 14px;
+}
+
+.notification-row .notification-background .notification .notification-default-action:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .image {
+  border-radius: 12px;
+  margin-right: 12px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .app-icon {
+  border-radius: 6px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary {
+  font-size: var(--font-size-summary);
+  font-weight: 700;
+  color: var(--text-color);
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body {
+  font-size: var(--font-size-body);
+  color: rgba(245, 245, 247, 0.72);
+  margin-top: 2px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time {
+  font-size: 11px;
+  color: rgba(245, 245, 247, 0.4);
+  margin-right: 26px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .body-image {
+  border-radius: 12px;
+  margin-top: 8px;
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content progressbar {
+  margin-top: 8px;
+  min-height: 4px;
+  border-radius: 4px;
+}
+
+/* urgency: a thin coloured edge instead of a loud box */
+.notification-row .notification-background .notification.critical {
+  border: 1px solid rgba(255, 59, 48, 0.55);   /* #ff3b30 */
+  box-shadow: var(--notification-shadow), inset 3px 0 0 rgb(255, 59, 48);
+}
+.notification-row .notification-background .notification.low {
+  opacity: 0.92;
+}
+
+/* action buttons */
+.notification-row .notification-background .notification .notification-action > button {
+  margin: 0 6px 8px 6px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  border: none;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-color);
+  font-weight: 600;
+}
+.notification-row .notification-background .notification .notification-action > button:hover {
+  background: rgba(10, 132, 255, 0.85);
+}
+
+.notification-row .notification-background .notification .notification-default-action .notification-content .inline-reply .inline-reply-entry {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-color);
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .inline-reply .inline-reply-button {
+  border-radius: 12px;
+  background: rgb(10, 132, 255);
+  color: white;
+  border: none;
+}
+
+/* close button: small, round, appears on hover */
+.close-button {
+  min-width: 22px;
+  min-height: 22px;
+  margin: 10px 10px 0 0;
+  padding: 0;
+  border-radius: 999px;
+  border: none;
+  background: var(--noti-close-bg);
+  color: rgba(245, 245, 247, 0.75);
+  opacity: 0;
+  transition: opacity 150ms ease, background 150ms ease;
+}
+.notification-row:hover .close-button,
+.notification-group:hover .close-button {
+  opacity: 1;
+}
+.close-button:hover {
+  background: rgba(255, 59, 48, 0.85);
+  color: white;
+}
+
+/* grouped notifications */
+.notification-group .notification-group-headers .notification-group-header {
+  color: rgba(245, 245, 247, 0.6);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+/* ── control center (swaync-client -t) ─────────────────────────────────── */
+.control-center {
+  background: rgb(20, 20, 22);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 24px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5);
+  padding: 8px;
+}
+
+.control-center .control-center-list,
+.control-center .control-center-list-placeholder {
+  background: transparent;
+}
+
+.control-center .control-center-list-placeholder {
+  color: rgba(245, 245, 247, 0.35);
+  font-size: 13px;
+}
+
+.widget {
+  margin: 6px 8px;
+}
+
+.widget-title > label {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-color);
+}
+.widget-title > button {
+  border-radius: 999px;
+  padding: 4px 12px;
+  border: none;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-color);
+  font-size: 12px;
+  font-weight: 600;
+}
+.widget-title > button:hover {
+  background: rgba(255, 59, 48, 0.85);
+}
+
+.widget-dnd {
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.widget-dnd label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-color);
+}
+.widget-dnd switch {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: none;
+}
+.widget-dnd switch:checked {
+  background: rgb(10, 132, 255);
+}
+.widget-dnd switch slider {
+  border-radius: 999px;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* quick toggles */
+.widget-buttons-grid {
+  padding: 4px 0;
+}
+.widget-buttons-grid flowboxchild > button {
+  min-height: 52px;
+  margin: 3px;
+  border-radius: 16px;
+  border: none;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-color);
+  font-size: 20px;
+}
+.widget-buttons-grid flowboxchild > button:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+.widget-buttons-grid flowboxchild > button.toggle:checked,
+.widget-buttons-grid flowboxchild > button.active {
+  background: rgb(10, 132, 255);
+  color: white;
+}
+
+/* sliders */
+.widget-volume,
+.widget-backlight {
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+}
+.widget-volume > box > label,
+.widget-backlight > label {
+  font-size: 18px;
+  color: rgba(245, 245, 247, 0.85);
+  margin-right: 8px;
+}
+.widget-volume scale trough,
+.widget-backlight scale trough {
+  min-height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.widget-volume scale highlight,
+.widget-backlight scale highlight {
+  border-radius: 999px;
+  background: rgb(10, 132, 255);
+}
+.widget-volume scale slider,
+.widget-backlight scale slider {
+  min-width: 16px;
+  min-height: 16px;
+  border-radius: 999px;
+  background: white;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+}
+
+/* media */
+.widget-mpris .widget-mpris-player {
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 10px;
+  box-shadow: none;
+}
+.widget-mpris .widget-mpris-player .widget-mpris-album-art {
+  border-radius: 12px;
+}
+.widget-mpris .widget-mpris-player .widget-mpris-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+.widget-mpris .widget-mpris-player .widget-mpris-subtitle {
+  font-size: 12px;
+  color: rgba(245, 245, 247, 0.6);
+}
+.widget-mpris .widget-mpris-player button {
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: var(--text-color);
+}
+.widget-mpris .widget-mpris-player button:hover {
+  background: rgba(255, 255, 255, 0.1);
+}

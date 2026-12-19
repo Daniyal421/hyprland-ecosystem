@@ -1,0 +1,11 @@
+# Always installed. The Hyprland desktop: compositor, lock screen, island, notifications,
+# wallpaper, login screen, audio (with the EasyEffects speaker preset), fonts, theming.
+hyprland hyprlock hyprshot hyprsunset uwsm xdg-desktop-portal-hyprland
+quickshell swaync awww grim slurp wtype wofi brightnessctl wlrctl
+polkit-kde-agent qt5-wayland qt6-wayland qt6-imageformats qt6-virtualkeyboard qt6-svg qt6-5compat qt6-multimedia-ffmpeg
+nwg-look sddm thunar dolphin
+pipewire pipewire-alsa pipewire-jack pipewire-pulse wireplumber libpulse rtkit pavucontrol
+easyeffects calf lsp-plugins-lv2 gst-libav gst-plugin-pipewire gst-plugins-bad gst-plugins-ugly
+cava mpd rmpc mpv clapper vlc imagemagick sassc kdeconnect speech-dispatcher
+noto-fonts noto-fonts-cjk noto-fonts-emoji ttf-dejavu ttf-liberation ttf-jetbrains-mono ttf-jetbrains-mono-nerd ttc-iosevka
+zen-browser-bin pacseek-bin noisetorch
