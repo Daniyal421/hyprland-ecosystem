@@ -285,7 +285,7 @@ system_setup() {
     step "Services and login screen"
     local svc
     for svc in NetworkManager bluetooth power-profiles-daemon ollama; do
-        root systemctl enable "$svc.service" >/dev/null 2>&1 && ok "enabled $svc" || warn "couldn't enable $svc"
+        if root systemctl enable "$svc.service" >/dev/null 2>&1; then ok "enabled $svc"; else warn "couldn't enable $svc"; fi
     done
     if [[ $WANT_APPS == y ]]; then root systemctl enable cups.socket >/dev/null 2>&1 || true; fi
     if [[ $WANT_DEV == y ]]; then
@@ -374,7 +374,7 @@ nexus_setup() {
     nexus_clone
 
     run uv venv --allow-existing --python /usr/bin/python3 "$NEXUS_DIR/.venv"
-    run uv pip install --python "$NEXUS_DIR/.venv/bin/python" -e "$NEXUS_DIR[dev,voice,ui,vision,companion]"
+    run uv pip install --python "$NEXUS_DIR/.venv/bin/python" -e "${NEXUS_DIR}[dev,voice,ui,vision,companion]"
     ok "Python environment ready"
 
     whisper_build
@@ -418,8 +418,11 @@ nexus_setup() {
     unset ELEVENLABS_API_KEY NEXUS_CALENDAR_URL NEXUS_HASS_TOKEN
     ok "NEXUS configured (cute mode voice: $engine)"
 
-    run "$NEXUS_DIR/.venv/bin/nexus" --diagnose >>"$LOG" 2>&1 && ok "NEXUS self-check passed" \
-        || warn "NEXUS self-check reported problems; see $LOG or run: ~/NEXUS/.venv/bin/nexus --diagnose"
+    if run "$NEXUS_DIR/.venv/bin/nexus" --diagnose >>"$LOG" 2>&1; then
+        ok "NEXUS self-check passed"
+    else
+        warn "NEXUS self-check reported problems; see $LOG or run: ~/NEXUS/.venv/bin/nexus --diagnose"
+    fi
 }
 
 # ── go ───────────────────────────────────────────────────────────────────

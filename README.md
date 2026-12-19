@@ -81,6 +81,25 @@ file of yours it would overwrite is copied to `~/.ecosystem-backup/<date>/` firs
 - Games, ROMs, emulator keys, Steam libraries
 - The kernel and bootloader (archinstall handles those)
 
+## Repo layout
+
+| Path | What's in it |
+|---|---|
+| `install.sh` | The installer |
+| `sync.sh` | Copies the live setup back into the repo |
+| `packages/*.txt` | Package groups (official and AUR mixed; the installer sorts them) |
+| `home/` | Copied into `~`: `.config/` (Hyprland, swaync, kitty, fish, island settings…), `.local/share/` (island fork, EasyEffects presets), `Pictures/Wallpapers/` |
+| `system/sddm.conf` | Login screen config, copied to `/etc/sddm.conf` |
+| `templates/nexus-config.toml` | NEXUS's config, filled in with your answers |
+
+## If something goes wrong
+
+- Everything after the questions is logged to `~/.cache/ecosystem-install-<date>.log`.
+- Problems that didn't stop the install (an AUR package that failed to build, a model that
+  didn't download) are listed again at the end, each with the command to finish it by hand.
+- Fix the cause and run `./install.sh` again: finished steps are skipped.
+- Your previous versions of any replaced files are in `~/.ecosystem-backup/<date>/`.
+
 ## Keeping it up to date
 
 After changing something on the running system:
