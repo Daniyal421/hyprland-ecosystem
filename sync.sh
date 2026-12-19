@@ -39,6 +39,16 @@ say "Configs"
 rm -rf "$H/.config"
 for c in "${CONFIGS[@]}"; do copy "$ME/.config/$c" "$H/.config/$c"; done
 
+say "Keybind list (KEYBINDS.md)"
+{
+    echo "# Keybinds"
+    echo
+    echo "Press **SUPER + /** (or SUPER + F1) on the desktop for a searchable version of this list."
+    echo "Generated from \`~/.config/hypr/modules/binds.lua\` by \`~/.config/hypr/scripts/keybinds.py --markdown\`."
+    echo
+    python3 "$ME/.config/hypr/scripts/keybinds.py" --markdown
+} > "$REPO/KEYBINDS.md"
+
 say "Island fork, EasyEffects presets"
 for s in "${SHARE[@]}"; do copy "$ME/.local/share/$s" "$H/.local/share/$s"; done
 

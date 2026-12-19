@@ -1,0 +1,10 @@
+/* keybinds.py popup (wofi) */
+window { background-color: rgba(18, 18, 24, 0.97); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 18px; }
+#outer-box { padding: 14px; }
+#input { background-color: rgba(255, 255, 255, 0.07); color: #e8e6f0; border: none; border-radius: 12px; padding: 8px 12px; margin-bottom: 10px; }
+#input:focus { box-shadow: none; outline: none; }
+#scroll { margin: 0; }
+#entry { padding: 5px 10px; border-radius: 10px; }
+#entry:selected { background-color: rgba(160, 130, 255, 0.28); }
+#text { color: #dcd9e6; font-family: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace; font-size: 13px; }
+#entry:selected #text { color: #ffffff; }

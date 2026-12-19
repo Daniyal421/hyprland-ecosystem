@@ -36,6 +36,7 @@ BACKUP="$HOME/.ecosystem-backup/$STAMP"
 LOG="$HOME/.cache/ecosystem-install-$STAMP.log"
 
 YES=0 DRY=0
+OTHER_DESKTOPS="" CURRENT_DM=""
 for arg in "$@"; do
     case "$arg" in
         --yes|-y) YES=1 ;;
@@ -106,7 +107,19 @@ preflight() {
     CPU_UCODE=""
     grep -q GenuineIntel /proc/cpuinfo && CPU_UCODE=intel-ucode
     grep -q AuthenticAMD /proc/cpuinfo && CPU_UCODE=amd-ucode
+    # another desktop already here? (GNOME, KDE, XFCE, i3, …) -> offer to install side by side
+    local f name others=()
+    for f in /usr/share/wayland-sessions/*.desktop /usr/share/xsessions/*.desktop; do
+        [[ -f "$f" ]] || continue
+        case "$(basename "$f")" in hyprland*|*uwsm*) continue ;; esac
+        name="$(sed -n 's/^Name=//p' "$f" | head -1)"
+        [[ -n "$name" ]] && others+=("$name")
+    done
+    (( ${#others[@]} )) && OTHER_DESKTOPS="$(printf '%s\n' "${others[@]}" | sort -u | paste -sd, - | sed 's/,/, /g')"
+    CURRENT_DM="$(readlink /etc/systemd/system/display-manager.service 2>/dev/null || true)"
+    CURRENT_DM="$(basename "${CURRENT_DM:-none}" .service)"; [[ $CURRENT_DM == none ]] && CURRENT_DM=""
     ok "Arch Linux, user $USER$( ((DRY)) && echo ', dry run: nothing will change')"
+    [[ -n "$OTHER_DESKTOPS" ]] && ok "Already installed: $OTHER_DESKTOPS${CURRENT_DM:+ (login screen: $CURRENT_DM)}"
     ok "GPU: $([[ $GPU_NVIDIA == y ]] && echo NVIDIA || echo 'no NVIDIA (CPU builds)'), microcode: ${CPU_UCODE:-unknown}"
 }
 
@@ -114,6 +127,16 @@ preflight() {
 questions() {
     step "A few questions first (then it runs on its own)"
     echo "   ${c_dim}Always installed: base tools, the Hyprland desktop, NEXUS.${c_off}"
+    if [[ -n "$OTHER_DESKTOPS" ]]; then
+        echo "   ${c_dim}You already have $OTHER_DESKTOPS. Side by side, it stays exactly as it is: Hyprland is"
+        echo "   added as a separate session you pick on the login screen, with its own theme settings,"
+        echo "   and your login screen, shell, default apps and audio settings are left alone.${c_off}"
+        local side=y
+        [[ -d "$HOME/.local/share/tide-island-cooked" ]] && side=n  # re-running on an ecosystem machine
+        ask_yn COEXIST "Install Hyprland side by side and leave $OTHER_DESKTOPS untouched?" "$side"
+    else
+        COEXIST=n
+    fi
     ask_yn WANT_APPS   "Everyday apps (browsers, LibreOffice, FreeCAD, VSCodium, Zoom, printing)?" y
     ask_yn WANT_DEV    "Development tools (Docker, Java, Clojure, cloudflared)?" y
     ask_yn WANT_GAMING "Gaming (Steam, Wine, Prism Launcher/Minecraft, Eden, ProtonUp)? Enables multilib." y
@@ -123,13 +146,21 @@ questions() {
     else
         WANT_NVIDIA=n
     fi
-    ask_yn WANT_SDDM   "Use the SilentSDDM login screen (sets SDDM as the login manager)?" y
+    local keep=y; [[ $COEXIST == y ]] && keep=n  # side by side: shared things default to "leave it"
+    if [[ $COEXIST == y && -n "$CURRENT_DM" && "$CURRENT_DM" != sddm ]]; then
+        WANT_SDDM="${WANT_SDDM:-n}"
+        [[ $WANT_SDDM == n ]] && echo "   ${c_dim}Keeping your $CURRENT_DM login screen; Hyprland shows up in its session list.${c_off}"
+    elif [[ $COEXIST == y && "$CURRENT_DM" == sddm ]]; then
+        ask_yn WANT_SDDM "Restyle your SDDM login screen with SilentSDDM?" n
+    else
+        ask_yn WANT_SDDM "Use the SilentSDDM login screen (sets SDDM as the login manager)?" y
+    fi
     if [[ -d /boot/grub ]] && command -v grub-mkconfig >/dev/null; then
-        ask_yn WANT_GRUB_THEME "Use the Game Boy boot menu theme (GRUB)?" y
+        ask_yn WANT_GRUB_THEME "Use the Game Boy boot menu theme (GRUB)?" "$keep"
     else
         WANT_GRUB_THEME=n
     fi
-    ask_yn WANT_FISH   "Make fish your login shell?" y
+    ask_yn WANT_FISH   "Make fish your login shell?" "$keep"
     ask_yn WANT_NEXUS  "Set up NEXUS (clones it from GitHub, builds whisper.cpp, downloads ~9 GB of models)?" y
     if [[ $WANT_NEXUS == y ]]; then
         ask_yn WANT_EXTRA_MODELS "Also download your other Ollama models (${EXTRA_MODELS[*]}, ~15 GB)?" n
@@ -147,7 +178,7 @@ questions() {
         echo
         echo "   ${c_dim}NEXUS settings. Keys are stored only in ~/.config/nexus (readable by you alone),"
         echo "   never in this repo or in logs. Everything here can be changed later.${c_off}"
-        ask NEXUS_CITY "Your city, for weather (e.g. Kolkata, India; empty = ask later):" "${NEXUS_CITY:-}"
+        ask NEXUS_CITY "Your city, for weather (e.g. London, UK; empty = ask later):" "${NEXUS_CITY:-}"
         ask_secret ELEVENLABS_API_KEY "ElevenLabs API key (the cute voice; without it a local voice is used)"
         if [[ -n "${ELEVENLABS_API_KEY:-}" ]]; then
             ask ELEVENLABS_VOICE_ID "ElevenLabs voice ID:" "${ELEVENLABS_VOICE_ID:-StRtb6ay6TdEQrtx5ufA}"
@@ -161,6 +192,7 @@ questions() {
 
     echo
     echo "   Summary:"
+    [[ $COEXIST == y ]] && echo "     side by side with: $OTHER_DESKTOPS (left untouched)"
     echo "     apps=$WANT_APPS dev=$WANT_DEV gaming=$WANT_GAMING cosmic=$WANT_COSMIC nvidia=$WANT_NVIDIA"
     echo "     sddm=$WANT_SDDM grub-theme=$WANT_GRUB_THEME fish=$WANT_FISH data-backup=${DATA_BACKUP:-none}"
     echo "     nexus=$WANT_NEXUS${NEXUS_CITY:+ city=\"$NEXUS_CITY\"}" \
@@ -234,6 +266,10 @@ packages() {
         for k in /usr/lib/modules/*/pkgbase; do [[ -f "$k" ]] && all+=("$(cat "$k")-headers"); done
     fi
     mapfile -t all < <(printf '%s\n' "${all[@]}" | sort -u)
+    # TLP and power-profiles-daemon conflict: keep the TLP that's already managing power
+    if pacman -Q tlp >/dev/null 2>&1; then
+        mapfile -t all < <(printf '%s\n' "${all[@]}" | grep -vx power-profiles-daemon)
+    fi
 
     # split into official-repo and AUR packages
     local repo_list repo=() aur=() p
@@ -242,7 +278,16 @@ packages() {
         if grep -qxF "$p" <<<"$repo_list"; then repo+=("$p"); else aur+=("$p"); fi
     done
     ok "${#repo[@]} packages from the Arch repos, ${#aur[@]} from the AUR"
-    root pacman -S --needed --noconfirm "${repo[@]}"
+    # PulseAudio / JACK2 -> PipeWire. pipewire-pulse and pipewire-jack provide what their
+    # add-ons (pulseaudio-bluetooth, …) were for, so those go too, right before the install.
+    local swap=()
+    mapfile -t swap < <(pacman -Qq 2>/dev/null | grep -xE 'pulseaudio(-.+)?|jack2(-.+)?' || true)
+    if (( ${#swap[@]} )); then
+        root pacman -Rdd --noconfirm "${swap[@]}"
+        ok "replaced ${swap[*]} with PipeWire (works with every desktop)"
+    fi
+    # --ask 4: say yes when a package replaces a conflicting one
+    root pacman -S --needed --noconfirm --ask 4 "${repo[@]}"
 
     if (( ${#aur[@]} )); then
         install_yay
@@ -270,12 +315,22 @@ render() {  # render <src> <out>: copy, filling @HOME@ / @USER@ / @CITY@ in text
     fi
 }
 
+shared_with_other_desktop() {  # files every desktop reads: left alone when side by side
+    [[ $COEXIST == y ]] || return 1
+    case "$1" in
+        .config/gtk-3.0/*|.config/gtk-4.0/*|.config/xsettingsd/*|.config/mimeapps.list|\
+        .config/pipewire/*|.config/systemd/*|.icons/default/*) return 0 ;;
+    esac
+    return 1
+}
+
 deploy_home() {
     step "Configs, island fork, wallpapers"
     local src rel dest tmp n=0 b=0
     tmp="$(mktemp)"
     while IFS= read -r -d '' src; do
         rel="${src#"$REPO/home/"}"
+        shared_with_other_desktop "$rel" && continue
         dest="$HOME/$rel"
         render "$src" "$tmp"
         if [[ -e "$dest" ]] && cmp -s "$tmp" "$dest"; then continue; fi
@@ -293,6 +348,7 @@ deploy_home() {
     local link target
     while IFS=$'\t' read -r link target; do
         [[ -n "$link" ]] || continue
+        shared_with_other_desktop "$link" && continue
         target="${target//@HOME@/$HOME}"
         run mkdir -p "$(dirname "$HOME/$link")"
         if [[ -e "$HOME/$link" && ! -L "$HOME/$link" ]]; then
@@ -313,6 +369,19 @@ deploy_home() {
     if [[ $WANT_NVIDIA != y && -f "$HOME/.config/hypr/modules/env.lua" ]]; then
         run sed -i -E 's/^(hl\.env\("(LIBVA_DRIVER_NAME|GBM_BACKEND)")/-- (no NVIDIA) \1/' "$HOME/.config/hypr/modules/env.lua"
     fi
+    # side by side: Hyprland gets its own GTK settings database (DCONF_PROFILE), so themes
+    # picked in Hyprland never change the other desktop, and vice versa
+    local env_lua="$HOME/.config/hypr/modules/env.lua"
+    if [[ $COEXIST == y && -f "$env_lua" ]] && ! grep -q 'ecosystem: side by side' "$env_lua"; then
+        (( DRY )) || printf 'user-db:hyprland\n' > "$HOME/.config/hypr/dconf.profile"
+        (( DRY )) || cat >> "$env_lua" <<EOF
+
+-- ecosystem: side by side with $OTHER_DESKTOPS. Hyprland keeps its own theme settings.
+hl.env("DCONF_PROFILE", "$HOME/.config/hypr/dconf.profile")
+hl.env("GTK_THEME", "$GTK_THEME")
+EOF
+        ok "Hyprland has its own theme settings (your other desktop's are untouched)"
+    fi
     run xdg-user-dirs-update
 }
 
@@ -321,21 +390,24 @@ appearance() {
     step "Themes (GTK, icons, cursor, Prism Launcher, boot menu)"
     if [[ ! -d "$HOME/.icons/$ICON_THEME" ]]; then  # too big for git: a release download of this repo
         local tmp; tmp="$(mktemp -d)"
-        if run gh release download assets -R "$ECOSYSTEM_REPO" -p "$ICON_THEME.tar.zst" -D "$tmp"; then
+        if run curl -fsSL -o "$tmp/$ICON_THEME.tar.zst" "https://github.com/$ECOSYSTEM_REPO/releases/download/assets/$ICON_THEME.tar.zst" \
+            || run gh release download assets -R "$ECOSYSTEM_REPO" -p "$ICON_THEME.tar.zst" -D "$tmp"; then
             run mkdir -p "$HOME/.icons"
             run tar --zstd -xf "$tmp/$ICON_THEME.tar.zst" -C "$HOME/.icons"
             ok "Icon theme $ICON_THEME"
         else
-            warn "couldn't download the $ICON_THEME icons (run 'gh auth login', then re-run)"
+            warn "couldn't download the $ICON_THEME icons (check the connection, then re-run)"
         fi
         rm -rf "$tmp"
     fi
     # GTK 3/4 read settings.ini (already in place); libadwaita and portals read gsettings
     if command -v gsettings >/dev/null; then
-        run gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME" || true
-        run gsettings set org.gnome.desktop.interface icon-theme "$ICON_THEME" || true
-        run gsettings set org.gnome.desktop.interface cursor-theme "$CURSOR_THEME" || true
-        run gsettings set org.gnome.desktop.interface color-scheme prefer-dark || true
+        local gs=(gsettings)
+        [[ $COEXIST == y ]] && gs=(env "DCONF_PROFILE=$HOME/.config/hypr/dconf.profile" gsettings)
+        run "${gs[@]}" set org.gnome.desktop.interface gtk-theme "$GTK_THEME" || true
+        run "${gs[@]}" set org.gnome.desktop.interface icon-theme "$ICON_THEME" || true
+        [[ $COEXIST == y ]] || run "${gs[@]}" set org.gnome.desktop.interface cursor-theme "$CURSOR_THEME" || true
+        run "${gs[@]}" set org.gnome.desktop.interface color-scheme prefer-dark || true
     fi
     ok "GTK $GTK_THEME, icons $ICON_THEME, cursor $CURSOR_THEME"
 
@@ -396,7 +468,13 @@ games_setup() {
 system_setup() {
     step "Services and login screen"
     local svc
-    for svc in NetworkManager bluetooth power-profiles-daemon ollama; do
+    local services=(bluetooth ollama) other_net=""
+    pacman -Q power-profiles-daemon >/dev/null 2>&1 && services+=(power-profiles-daemon)
+    for svc in systemd-networkd connman netctl; do
+        systemctl is-enabled "$svc.service" >/dev/null 2>&1 && other_net="$svc"
+    done
+    if [[ -n "$other_net" ]]; then ok "keeping $other_net for networking"; else services+=(NetworkManager); fi
+    for svc in "${services[@]}"; do
         if root systemctl enable "$svc.service" >/dev/null 2>&1; then ok "enabled $svc"; else warn "couldn't enable $svc"; fi
     done
     if [[ $WANT_APPS == y ]]; then root systemctl enable cups.socket >/dev/null 2>&1 || true; fi
@@ -446,12 +524,18 @@ nexus_clone() {
         run git -C "$NEXUS_DIR" pull --ff-only || warn "couldn't update $NEXUS_DIR (local changes?)"
         return
     fi
+    # public repo: a plain clone; private: needs a GitHub login with access to it
+    if GIT_TERMINAL_PROMPT=0 run git clone "https://github.com/$NEXUS_REPO.git" "$NEXUS_DIR" 2>/dev/null; then return; fi
     if ! gh auth status >/dev/null 2>&1; then
-        echo "   NEXUS lives in a private GitHub repo: log in to GitHub (a browser code)."
+        if (( YES )); then
+            warn "couldn't clone NEXUS ($NEXUS_REPO is private): run 'gh auth login', then ./install.sh again"
+            return 1
+        fi
+        echo "   NEXUS is in a private GitHub repo: log in to a GitHub account that has access (a browser code)."
         run gh auth login --hostname github.com --git-protocol https --web
         run gh auth setup-git
     fi
-    run gh repo clone "$NEXUS_REPO" "$NEXUS_DIR"
+    run gh repo clone "$NEXUS_REPO" "$NEXUS_DIR" || { warn "couldn't clone $NEXUS_REPO (no access?)"; return 1; }
 }
 
 whisper_build() {
@@ -483,7 +567,7 @@ download() {  # download <url> <dest> (skips files already there)
 nexus_setup() {
     [[ $WANT_NEXUS == y ]] || return 0
     step "NEXUS"
-    nexus_clone
+    nexus_clone || return 0
 
     run uv venv --allow-existing --python /usr/bin/python3 "$NEXUS_DIR/.venv"
     run uv pip install --python "$NEXUS_DIR/.venv/bin/python" -e "${NEXUS_DIR}[dev,voice,ui,vision,companion]"
@@ -557,8 +641,8 @@ main() {
     fi
     cat <<EOF
    Log: $LOG
-   Reboot, pick "Hyprland" on the login screen, and you're home.
-   Keys: SUPER+A NEXUS sidebar · SUPER+SHIFT+B peek at NEXUS's browser · see ~/.config/hypr/modules/binds.lua
+   $(if [[ $COEXIST == y ]]; then echo "Log out (or reboot) and pick \"Hyprland\" in the login screen's session menu. $OTHER_DESKTOPS is unchanged."; else echo "Reboot, pick \"Hyprland\" on the login screen, and you're home."; fi)
+   Keys: SUPER+/ shows every keybind · SUPER+A NEXUS sidebar · SUPER+Space talk to NEXUS
    Phone: pair it in the KDE Connect app. Update this repo from a running system with ./sync.sh
 EOF
 }
