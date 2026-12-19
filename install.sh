@@ -10,7 +10,7 @@
 #   ./install.sh --help
 #
 # Unattended: WANT_APPS WANT_DEV WANT_GAMING WANT_COSMIC WANT_NVIDIA WANT_SDDM WANT_FISH
-# WANT_NEXUS (y/n), NEXUS_CITY, ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, NEXUS_CALENDAR_URL,
+# WANT_GRUB_THEME WANT_NEXUS WANT_EXTRA_MODELS (y/n), DATA_BACKUP (path), NEXUS_CITY, ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID, NEXUS_CALENDAR_URL,
 # NEXUS_HASS_URL, NEXUS_HASS_TOKEN can be set in the environment.
 #
 # Safe to re-run: packages are --needed, and any of your files it would overwrite are
@@ -27,6 +27,10 @@ SILENT_SDDM_COMMIT="0dc4386"
 TIDE_ISLAND_VERSION="1.0.39"
 TIDE_ISLAND_AUR_COMMIT="0f81e93"
 OLLAMA_MODELS=(qwen3:4b-instruct qwen2.5-coder:3b nomic-embed-text gemma3:4b)
+EXTRA_MODELS=(qwen3:4b qwen3:1.7b qwen3:0.6b llama3.2:3b anthony-maio/remnantinstruct-8b)  # optional
+ECOSYSTEM_REPO="${ECOSYSTEM_REPO:-Daniyal421/hyprland-ecosystem}"
+GTK_THEME="Colloid-Dark" ICON_THEME="Vivid-Glassy-Dark-Icons" CURSOR_THEME="default"
+PRISM_THEME="Ore UI - Dark Amethyst" PRISM_ICONS="Ore UI - Icon Pack"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP="$HOME/.ecosystem-backup/$STAMP"
 LOG="$HOME/.cache/ecosystem-install-$STAMP.log"
@@ -120,8 +124,24 @@ questions() {
         WANT_NVIDIA=n
     fi
     ask_yn WANT_SDDM   "Use the SilentSDDM login screen (sets SDDM as the login manager)?" y
+    if [[ -d /boot/grub ]] && command -v grub-mkconfig >/dev/null; then
+        ask_yn WANT_GRUB_THEME "Use the Game Boy boot menu theme (GRUB)?" y
+    else
+        WANT_GRUB_THEME=n
+    fi
     ask_yn WANT_FISH   "Make fish your login shell?" y
     ask_yn WANT_NEXUS  "Set up NEXUS (clones it from GitHub, builds whisper.cpp, downloads ~9 GB of models)?" y
+    if [[ $WANT_NEXUS == y ]]; then
+        ask_yn WANT_EXTRA_MODELS "Also download your other Ollama models (${EXTRA_MODELS[*]}, ~15 GB)?" n
+    fi
+    echo
+    echo "   ${c_dim}Games and app data (Smash + Eden saves and keys, Wine prefix, Sober, Minecraft) come"
+    echo "   from a drive made with ./backup-data.sh, never from GitHub.${c_off}"
+    ask DATA_BACKUP "Folder with that backup (the drive, or its hypr-ecosystem-data folder; Enter = none):" "${DATA_BACKUP:-}"
+    if [[ -n "$DATA_BACKUP" ]]; then
+        [[ -d "$DATA_BACKUP/hypr-ecosystem-data" ]] && DATA_BACKUP="$DATA_BACKUP/hypr-ecosystem-data"
+        [[ -d "$DATA_BACKUP" ]] || die "No backup at $DATA_BACKUP"
+    fi
 
     if [[ $WANT_NEXUS == y ]]; then
         echo
@@ -142,7 +162,8 @@ questions() {
     echo
     echo "   Summary:"
     echo "     apps=$WANT_APPS dev=$WANT_DEV gaming=$WANT_GAMING cosmic=$WANT_COSMIC nvidia=$WANT_NVIDIA"
-    echo "     sddm=$WANT_SDDM fish=$WANT_FISH nexus=$WANT_NEXUS${NEXUS_CITY:+ city=\"$NEXUS_CITY\"}" \
+    echo "     sddm=$WANT_SDDM grub-theme=$WANT_GRUB_THEME fish=$WANT_FISH data-backup=${DATA_BACKUP:-none}"
+    echo "     nexus=$WANT_NEXUS${NEXUS_CITY:+ city=\"$NEXUS_CITY\"}" \
          "elevenlabs=$([[ -n "${ELEVENLABS_API_KEY:-}" ]] && echo yes || echo no)"
     local go=y
     ask_yn go "Start? This takes a while (mostly downloads)." y
@@ -153,7 +174,11 @@ questions() {
 enable_multilib() {
     if grep -qE '^\[multilib\]' /etc/pacman.conf; then ok "multilib already enabled"; return; fi
     root cp /etc/pacman.conf "/etc/pacman.conf.bak-$STAMP"
-    root sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' /etc/pacman.conf
+    if grep -qE '^#\s*\[multilib\]' /etc/pacman.conf; then
+        root sed -i '/^#\s*\[multilib\]/,/^#\s*Include/ s/^#\s*//' /etc/pacman.conf
+    else
+        printf '\n[multilib]\nInclude = /etc/pacman.d/mirrorlist\n' | root tee -a /etc/pacman.conf >/dev/null
+    fi
     ok "Enabled multilib (backup: /etc/pacman.conf.bak-$STAMP)"
 }
 
@@ -224,7 +249,8 @@ packages() {
         local helper; helper="$(command -v yay || command -v paru)"
         # one at a time, so one broken AUR package doesn't stop the rest
         for p in "${aur[@]}"; do
-            if pacman -Q "$p" >/dev/null 2>&1; then continue; fi
+            # a -bin package counts as present if its source-built twin is installed
+            if pacman -Q "$p" >/dev/null 2>&1 || pacman -Q "${p%-bin}" >/dev/null 2>&1; then continue; fi
             run "$helper" -S --needed --noconfirm --answerdiff None --answerclean None --removemake "$p" \
                 || warn "AUR package $p failed to build; install it later with: yay -S $p"
         done
@@ -234,10 +260,10 @@ packages() {
 }
 
 # ── 3. your files ────────────────────────────────────────────────────────
-render() {  # render <src> <out>: copy, filling @HOME@ / @CITY@ in text files
+render() {  # render <src> <out>: copy, filling @HOME@ / @USER@ / @CITY@ in text files
     local city="${NEXUS_CITY%%,*}"
-    if grep -qIE '@HOME@|@CITY@' "$1" 2>/dev/null; then
-        sed -e "s#@HOME@#$HOME#g" -e "s#@CITY@#${city:-}#g" "$1" > "$2"
+    if grep -qIE '@HOME@|@USER@|@CITY@' "$1" 2>/dev/null; then
+        sed -e "s#@HOME@#$HOME#g" -e "s#@USER@#$(id -un)#g" -e "s#@CITY@#${city:-}#g" "$1" > "$2"
         chmod --reference="$1" "$2"
     else
         cp -a "$1" "$2"
@@ -262,8 +288,18 @@ deploy_home() {
         run cp "$tmp" "$dest"
         (( DRY )) || chmod --reference="$src" "$dest"
         n=$((n + 1))
-    done < <(find "$REPO/home" -type f -print0)
+    done < <(find "$REPO/home" -type f ! -name .symlinks -print0)
     rm -f "$tmp"
+    local link target
+    while IFS=$'\t' read -r link target; do
+        [[ -n "$link" ]] || continue
+        target="${target//@HOME@/$HOME}"
+        run mkdir -p "$(dirname "$HOME/$link")"
+        if [[ -e "$HOME/$link" && ! -L "$HOME/$link" ]]; then
+            run mkdir -p "$(dirname "$BACKUP/$link")"; run mv "$HOME/$link" "$BACKUP/$link"
+        fi
+        run ln -sfn "$target" "$HOME/$link"
+    done < "$REPO/home/.symlinks"
     (( DRY )) || find "$HOME/.config/swaync/scripts" "$HOME/.local/share/tide-island-cooked/scripts" "$HOME/.local/share/tide-island-cooked/bin" \
         -type f \( -name '*.sh' -o -name '*.py' -o -perm -u+x \) -exec chmod +x {} + 2>/dev/null || true
     ok "$n files written$( ((b)) && echo ", $b of your old ones saved in $BACKUP")"
@@ -278,6 +314,82 @@ deploy_home() {
         run sed -i -E 's/^(hl\.env\("(LIBVA_DRIVER_NAME|GBM_BACKEND)")/-- (no NVIDIA) \1/' "$HOME/.config/hypr/modules/env.lua"
     fi
     run xdg-user-dirs-update
+}
+
+# ── 3b. look: GTK, icons, cursor, Prism theme, boot menu ───────────────────
+appearance() {
+    step "Themes (GTK, icons, cursor, Prism Launcher, boot menu)"
+    if [[ ! -d "$HOME/.icons/$ICON_THEME" ]]; then  # too big for git: a release download of this repo
+        local tmp; tmp="$(mktemp -d)"
+        if run gh release download assets -R "$ECOSYSTEM_REPO" -p "$ICON_THEME.tar.zst" -D "$tmp"; then
+            run mkdir -p "$HOME/.icons"
+            run tar --zstd -xf "$tmp/$ICON_THEME.tar.zst" -C "$HOME/.icons"
+            ok "Icon theme $ICON_THEME"
+        else
+            warn "couldn't download the $ICON_THEME icons (run 'gh auth login', then re-run)"
+        fi
+        rm -rf "$tmp"
+    fi
+    # GTK 3/4 read settings.ini (already in place); libadwaita and portals read gsettings
+    if command -v gsettings >/dev/null; then
+        run gsettings set org.gnome.desktop.interface gtk-theme "$GTK_THEME" || true
+        run gsettings set org.gnome.desktop.interface icon-theme "$ICON_THEME" || true
+        run gsettings set org.gnome.desktop.interface cursor-theme "$CURSOR_THEME" || true
+        run gsettings set org.gnome.desktop.interface color-scheme prefer-dark || true
+    fi
+    ok "GTK $GTK_THEME, icons $ICON_THEME, cursor $CURSOR_THEME"
+
+    local cfg="$HOME/.local/share/PrismLauncher/prismlauncher.cfg"
+    run mkdir -p "$(dirname "$cfg")"
+    if (( ! DRY )); then
+        [[ -f "$cfg" ]] || printf '[General]\n' > "$cfg"
+        local key val
+        for key in ApplicationTheme IconTheme; do
+            [[ $key == ApplicationTheme ]] && val="$PRISM_THEME" || val="$PRISM_ICONS"
+            if grep -q "^$key=" "$cfg"; then sed -i "s|^$key=.*|$key=$val|" "$cfg"
+            else sed -i "/^\[General\]/a $key=$val" "$cfg"; fi
+        done
+    fi
+    ok "Prism Launcher: $PRISM_THEME"
+
+    if [[ $WANT_GRUB_THEME == y && -d "$REPO/system/grub/themes/gameboy" ]]; then
+        root mkdir -p /boot/grub/themes
+        root cp -r "$REPO/system/grub/themes/gameboy" /boot/grub/themes/
+        root cp /etc/default/grub "/etc/default/grub.bak-$STAMP"
+        if grep -qE '^#?GRUB_THEME=' /etc/default/grub; then
+            root sed -i -E 's|^#?GRUB_THEME=.*|GRUB_THEME="/boot/grub/themes/gameboy/theme.txt"|' /etc/default/grub
+        else
+            root sh -c 'echo GRUB_THEME=\"/boot/grub/themes/gameboy/theme.txt\" >> /etc/default/grub'
+        fi
+        root sed -i -E 's|^GRUB_TERMINAL_OUTPUT=console|#GRUB_TERMINAL_OUTPUT=console|' /etc/default/grub
+        if root grub-mkconfig -o /boot/grub/grub.cfg >>"$LOG" 2>&1; then ok "Game Boy boot menu (backup: /etc/default/grub.bak-$STAMP)"
+        else warn "grub-mkconfig failed; your old /etc/default/grub is at /etc/default/grub.bak-$STAMP"; fi
+    fi
+}
+
+# ── 3c. games: Sober, and your data from backup-data.sh ──────────────────
+games_setup() {
+    [[ $WANT_GAMING == y || -n "${DATA_BACKUP:-}" ]] || return 0
+    step "Games and app data"
+    if [[ $WANT_GAMING == y ]] && command -v flatpak >/dev/null; then
+        root flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+        if root flatpak install -y --noninteractive flathub org.vinegarhq.Sober >>"$LOG" 2>&1; then ok "Sober (Roblox)"
+        else warn "Sober didn't install; later: flatpak install flathub org.vinegarhq.Sober"; fi
+    fi
+    [[ -n "${DATA_BACKUP:-}" ]] || return 0
+    local d="$DATA_BACKUP"
+    restore() {  # restore <dir in backup> <destination> <label>
+        [[ -d "$d/$1" ]] || return 0
+        run mkdir -p "$2"
+        if run rsync -a --info=progress2 --human-readable "$d/$1/" "$2/"; then ok "$3"; else warn "couldn't restore $3"; fi
+    }
+    restore switch-games "$HOME" "Switch games (Eden looks in your home folder)"
+    restore eden "$HOME/.local/share/eden" "Eden saves, updates/DLC and keys"
+    (( DRY )) || chmod -R go-rwx "$HOME/.local/share/eden/keys" 2>/dev/null || true
+    restore smash-windows "$HOME/Super Smash Bros. Ultimate" "Smash (Windows build folder)"
+    restore wine "$HOME/.wine" "Wine prefix"
+    restore sober "$HOME/.var/app/org.vinegarhq.Sober" "Sober data and login"
+    restore prism "$HOME/.local/share/PrismLauncher" "Minecraft instances, worlds and accounts"
 }
 
 # ── 4. system settings ───────────────────────────────────────────────────
@@ -393,7 +505,9 @@ nexus_setup() {
 
     root systemctl start ollama.service
     if (( ! DRY )); then for _ in $(seq 30); do curl -fs http://127.0.0.1:11434/api/version >/dev/null && break; sleep 1; done; fi
-    for m in "${OLLAMA_MODELS[@]}"; do run ollama pull "$m" || warn "couldn't download $m; later: ollama pull $m"; done
+    local models=("${OLLAMA_MODELS[@]}")
+    [[ "${WANT_EXTRA_MODELS:-n}" == y ]] && models+=("${EXTRA_MODELS[@]}")
+    for m in "${models[@]}"; do run ollama pull "$m" || warn "couldn't download $m; later: ollama pull $m"; done
     ok "Language models"
 
     # config: the template with your answers filled in
@@ -432,6 +546,8 @@ main() {
     exec > >(tee -a "$LOG") 2>&1   # log from here on (after the secret questions)
     packages
     deploy_home
+    games_setup
+    appearance
     system_setup
     nexus_setup
 

@@ -4,6 +4,7 @@
 #
 #   ./sync.sh             update the repo from the live system
 #   ./sync.sh --packages  also list installed packages that aren't in any packages/*.txt
+#   ./sync.sh --assets    also re-upload the big icon theme as a GitHub release download
 #
 # Never copied: API keys, tokens, browser profiles, KDE Connect pairing keys, NEXUS's
 # memory database, emulator keys, games.
@@ -15,11 +16,13 @@ ME="$HOME"
 
 CONFIGS=(
     hypr swaync kitty fish starship.toml fastfetch btop cava easyeffects pipewire quickshell
-    tide-island gtk-3.0 gtk-4.0 qt5ct qt6ct nwg-look xsettingsd mpv Thunar
+    tide-island gtk-3.0 gtk-4.0 qt5ct qt6ct nwg-look xsettingsd mpv Thunar eden
     mimeapps.list user-dirs.dirs user-dirs.locale
     systemd/user/pipewire-pulse.service.d
 )
-SHARE=(tide-island-cooked easyeffects)
+SHARE=(tide-island-cooked easyeffects applications PrismLauncher/themes PrismLauncher/iconthemes)
+ICONS_RELEASE_TAG="assets"   # the big icon theme is a GitHub release download, not in git
+ICONS_THEME="Vivid-Glassy-Dark-Icons"
 
 say() { printf '\033[1;35m::\033[0m %s\n' "$*"; }
 
@@ -38,6 +41,21 @@ for c in "${CONFIGS[@]}"; do copy "$ME/.config/$c" "$H/.config/$c"; done
 
 say "Island fork, EasyEffects presets"
 for s in "${SHARE[@]}"; do copy "$ME/.local/share/$s" "$H/.local/share/$s"; done
+
+say "GTK themes, cursor, Prism Launcher Ore UI themes"
+rm -rf "$H/.themes" "$H/.icons"
+for t in "$ME"/.themes/Colloid*; do copy "$t" "$H/.themes/$(basename "$t")"; done
+copy "$ME/.icons/default" "$H/.icons/default"
+rm -f "$H/.local/share/applications/mimeinfo.cache"
+if [[ -d "$ME/Ore-UI-theme-pack" ]]; then
+    for t in "$ME"/Ore-UI-theme-pack/Ore\ UI\ -\ *; do
+        [[ -e "$H/.local/share/PrismLauncher/themes/$(basename "$t")" ]] || copy "$t" "$H/.local/share/PrismLauncher/themes/$(basename "$t")"
+    done
+fi
+
+say "GRUB theme"
+rm -rf "$REPO/system/grub"
+[[ -r /boot/grub/themes/gameboy/theme.txt ]] && copy /boot/grub/themes/gameboy "$REPO/system/grub/themes/gameboy"
 
 say "Wallpapers"
 copy "$ME/Pictures/Wallpapers" "$H/Pictures/Wallpapers"
@@ -60,6 +78,17 @@ open(dest, "w").write(text)
 EOF
 
 say "Sanitising"
+if [[ -f "$H/.config/eden/qt-config.ini" ]]; then   # Eden's web-service login
+    sed -i -E 's/^(eden_token|eden_username)=.*/\1=/; s/^(eden_token|eden_username)\\default=.*/\1\\default=true/' "$H/.config/eden/qt-config.ini"
+fi
+# symlinks into the home folder can't carry the path to another machine: record them,
+# install.sh recreates them (e.g. ~/.config/gtk-4.0 -> the GTK theme)
+: > "$REPO/home/.symlinks"
+while IFS= read -r -d '' l; do
+    target="$(readlink "$l")"
+    printf '%s\t%s\n' "${l#"$H/"}" "${target/#$ME/@HOME@}" >> "$REPO/home/.symlinks"
+    rm "$l"
+done < <(find "$H" -type l -print0)
 python3 - "$H/.config/tide-island/userconfig.json" <<'EOF'
 import json, sys
 p = sys.argv[1]
@@ -72,6 +101,11 @@ EOF
 grep -rlIF "$ME" "$H" "$REPO/templates" "$REPO/system" 2>/dev/null | while read -r f; do
     sed -i "s#$ME#@HOME@#g" "$f"
 done
+# leftover username (e.g. Wine's C:\users\<name>) -> placeholder
+U="$(id -un)"
+grep -rlIwF "$U" "$H" "$REPO/templates" "$REPO/system" 2>/dev/null | while read -r f; do
+    sed -i "s#\b$U\b#@USER@#g" "$f"
+done
 
 say "Secret check"
 if grep -rnIiE '(sk-[A-Za-z0-9]{20,}|sk_[a-f0-9]{40,}|ghp_[A-Za-z0-9]{30,}|gho_[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY)' "$H" "$REPO/templates" "$REPO/system"; then
@@ -79,6 +113,15 @@ if grep -rnIiE '(sk-[A-Za-z0-9]{20,}|sk_[a-f0-9]{40,}|ghp_[A-Za-z0-9]{30,}|gho_[
     exit 1
 fi
 echo "   clean"
+
+if [[ "${1:-}" == "--assets" ]]; then
+    say "Uploading the $ICONS_THEME icon theme as a release download"
+    mkdir -p "$REPO/dist"
+    tar -C "$ME/.icons" -cf - "$ICONS_THEME" | zstd -19 -T0 -q -o "$REPO/dist/$ICONS_THEME.tar.zst" -f
+    gh release view "$ICONS_RELEASE_TAG" >/dev/null 2>&1 \
+        || gh release create "$ICONS_RELEASE_TAG" --title "Large assets" --notes "Files too big for git; install.sh downloads them."
+    gh release upload "$ICONS_RELEASE_TAG" "$REPO/dist/$ICONS_THEME.tar.zst" --clobber
+fi
 
 if [[ "${1:-}" == "--packages" ]]; then
     say "Installed but not in any package list"

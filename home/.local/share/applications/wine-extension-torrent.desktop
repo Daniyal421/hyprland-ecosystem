@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=µTorrent Web
+MimeType=application/x-bittorrent;
+Exec=env "WINEPREFIX=@HOME@/.wine" wine start /ProgIDOpen "Torrent File" %f
+NoDisplay=true
+StartupNotify=true
+Icon=6E70_utweb.0

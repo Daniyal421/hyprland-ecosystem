@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=µTorrent Web
+MimeType=x-scheme-handler/Magnet;
+Exec=env "WINEPREFIX=@HOME@/.wine" wine start %u
+NoDisplay=true
+StartupNotify=true
+Icon=6E70_utweb.0

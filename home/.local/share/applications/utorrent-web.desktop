@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=uTorrent Server
+Comment=µTorrent Server Web Interface Client
+Exec=sh -c "LD_LIBRARY_PATH=/usr/lib/openssl-1.0 utserver -settingspath /opt/utserver & sleep 1 && xdg-open http://localhost:8080/gui/"
+Icon=network-transmit-receive
+Terminal=false
+Type=Application
+Categories=Network;P2P;
