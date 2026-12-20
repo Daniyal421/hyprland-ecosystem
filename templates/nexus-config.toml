@@ -9,7 +9,7 @@ small_talk_gap_minutes = 25
 small_talk_hours = "09:00-01:00"
 
 [general]
-personality = "guy"
+personality = "lively"
 
 [voice]
 # m sounds like b, n like d through a blocked nose; NEXUS undoes that (voice/nasal.py)
@@ -40,6 +40,7 @@ pitch = 0.0
 speed = 1.0
 
 [modes.normal]
+personality = "lively"
 # natural local voice (Kokoro); was the robotic Kitten "danny"
 engine = "kokoro"
 kokoro_voice = "af_heart"
