@@ -82,8 +82,8 @@ src, dest = sys.argv[1:3]
 text = open(src).read()
 text = re.sub(r'(?m)^location = ".*"$', 'location = "@LOCATION@"', text)
 # Per section: cute mode gets the installer's voice ID; both modes use ElevenLabs only when a
-# key was given at install (else cute: Kitten, normal: Kokoro). Normal mode's voice (Daniel,
-# an ElevenLabs stock voice) is kept as is.
+# key was given at install (else cute: Kitten, normal: Kokoro). Normal mode always gets
+# Daniel, an ElevenLabs stock voice anyone can use.
 out, section = [], ""
 for line in text.splitlines(keepends=True):
     if line.startswith("["):
@@ -93,6 +93,8 @@ for line in text.splitlines(keepends=True):
         line = re.sub(r'^engine = "elevenlabs"$', 'engine = "@CUTE_ENGINE@"', line)
     elif section in ("[voice.tts]", "[modes.normal]"):
         line = re.sub(r'^engine = "elevenlabs"$', 'engine = "@NORMAL_ENGINE@"', line)
+        # your own designed voice only works on your account: others get Daniel (a stock voice)
+        line = re.sub(r'^elevenlabs_voice_id = ".*"$', 'elevenlabs_voice_id = "onwK4e9ZLuTAKqWW03F9"', line)
     out.append(line)
 text = "".join(out)
 # personal: speech through a blocked nose (voice/nasal.py) is opt-in for everyone else
