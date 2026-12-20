@@ -81,9 +81,20 @@ import re, sys
 src, dest = sys.argv[1:3]
 text = open(src).read()
 text = re.sub(r'(?m)^location = ".*"$', 'location = "@LOCATION@"', text)
-text = re.sub(r'(?m)^elevenlabs_voice_id = ".*"$', 'elevenlabs_voice_id = "@ELEVENLABS_VOICE_ID@"', text)
-# the cute mode's engine follows whether an ElevenLabs key was given at install
-text = re.sub(r'(?m)^engine = "elevenlabs"$', 'engine = "@CUTE_ENGINE@"', text)
+# Per section: cute mode gets the installer's voice ID; both modes use ElevenLabs only when a
+# key was given at install (else cute: Kitten, normal: Kokoro). Normal mode's voice (Daniel,
+# an ElevenLabs stock voice) is kept as is.
+out, section = [], ""
+for line in text.splitlines(keepends=True):
+    if line.startswith("["):
+        section = line.strip()
+    if section == "[modes.cute]":
+        line = re.sub(r'^elevenlabs_voice_id = ".*"$', 'elevenlabs_voice_id = "@ELEVENLABS_VOICE_ID@"', line)
+        line = re.sub(r'^engine = "elevenlabs"$', 'engine = "@CUTE_ENGINE@"', line)
+    elif section in ("[voice.tts]", "[modes.normal]"):
+        line = re.sub(r'^engine = "elevenlabs"$', 'engine = "@NORMAL_ENGINE@"', line)
+    out.append(line)
+text = "".join(out)
 # personal: speech through a blocked nose (voice/nasal.py) is opt-in for everyone else
 text = re.sub(r'(?m)^blocked_nose = true$', 'blocked_nose = false', text)
 open(dest, "w").write(text)

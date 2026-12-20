@@ -179,9 +179,9 @@ questions() {
         echo "   ${c_dim}NEXUS settings. Keys are stored only in ~/.config/nexus (readable by you alone),"
         echo "   never in this repo or in logs. Everything here can be changed later.${c_off}"
         ask NEXUS_CITY "Your city, for weather (e.g. London, UK; empty = ask later):" "${NEXUS_CITY:-}"
-        ask_secret ELEVENLABS_API_KEY "ElevenLabs API key (the cute voice; without it a local voice is used)"
+        ask_secret ELEVENLABS_API_KEY "ElevenLabs API key (the voice for both modes; without it local voices are used)"
         if [[ -n "${ELEVENLABS_API_KEY:-}" ]]; then
-            ask ELEVENLABS_VOICE_ID "ElevenLabs voice ID:" "${ELEVENLABS_VOICE_ID:-StRtb6ay6TdEQrtx5ufA}"
+            ask ELEVENLABS_VOICE_ID "ElevenLabs voice ID for cute mode (normal mode uses Daniel):" "${ELEVENLABS_VOICE_ID:-StRtb6ay6TdEQrtx5ufA}"
         fi
         ask_secret NEXUS_CALENDAR_URL "Private iCal URL of your calendar (Google: Settings → Secret address in iCal format)"
         ask NEXUS_HASS_URL "Home Assistant URL (e.g. http://homeassistant.local:8123; empty = none):" "${NEXUS_HASS_URL:-}"
@@ -617,13 +617,15 @@ nexus_setup() {
     local cfg="$HOME/.config/nexus/config.toml"
     run mkdir -p "$HOME/.config/nexus/secrets"
     run chmod 700 "$HOME/.config/nexus" "$HOME/.config/nexus/secrets"
-    local engine=kitten
-    [[ -n "${ELEVENLABS_API_KEY:-}" || -s "$HOME/.config/nexus/secrets/elevenlabs.key" ]] && engine=elevenlabs
+    local engine=kitten normal_engine=kokoro
+    if [[ -n "${ELEVENLABS_API_KEY:-}" || -s "$HOME/.config/nexus/secrets/elevenlabs.key" ]]; then
+        engine=elevenlabs normal_engine=elevenlabs
+    fi
     if [[ -f "$cfg" ]]; then
         ok "Kept your existing NEXUS config ($cfg)"
     elif (( ! DRY )); then
         sed -e "s#@LOCATION@#${NEXUS_CITY:-}#" -e "s#@ELEVENLABS_VOICE_ID@#${ELEVENLABS_VOICE_ID:-}#" \
-            -e "s#@CUTE_ENGINE@#$engine#" -e "s#@HOME@#$HOME#g" "$REPO/templates/nexus-config.toml" > "$cfg"
+            -e "s#@CUTE_ENGINE@#$engine#" -e "s#@NORMAL_ENGINE@#$normal_engine#" -e "s#@HOME@#$HOME#g" "$REPO/templates/nexus-config.toml" > "$cfg"
         [[ "$WHISPER_BUILD" == build-cuda ]] || sed -i "s#whisper.cpp/build-cuda/#whisper.cpp/$WHISPER_BUILD/#" "$cfg"
         if [[ -n "${NEXUS_HASS_URL:-}" ]]; then
             sed -i "/^\[companion\]/a home_assistant_url = \"$NEXUS_HASS_URL\"" "$cfg"
