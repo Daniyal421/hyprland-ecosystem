@@ -2,7 +2,11 @@
 
 My whole Arch + Hyprland setup, installable on a fresh machine with one script:
 
-- **Hyprland** (Lua config): binds, window rules, decorations, autostart, hyprlock
+- **Hyprland** (Lua config): binds, window rules, decorations, autostart
+- **Lock screen**: hyprlock locks after 5 minutes away (hypridle), but never while a video
+  plays. Under the clock: the song playing, or how long you've been away, new notifications,
+  the weather and your next event. When you unlock, NEXUS says how long you were gone, what
+  you missed and what you were doing
 - **Tide island** (my customised fork) and **swaync** with its quick toggles
 - **NEXUS**, the voice assistant: cloned from its own repo, with whisper.cpp built for
   the GPU and all the speech, voice and language models

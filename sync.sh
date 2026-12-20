@@ -32,7 +32,7 @@ copy() {  # copy <src> <dest>, skipping backups and caches
     mkdir -p "$(dirname "$dest")"
     rm -rf "$dest"
     cp -a "$src" "$dest"
-    find "$dest" \( -name '*.bak*' -o -name '*.lock' -o -name '__pycache__' -o -name '*.pyc' -o -name '.git' \) -prune -exec rm -rf {} + 2>/dev/null || true
+    find "$dest" \( -name '*.bak*' -o -name '*.lock' -o -name '*.rmlock' -o -name '__pycache__' -o -name '*.pyc' -o -name '.git' \) -prune -exec rm -rf {} + 2>/dev/null || true
 }
 
 say "Configs"
@@ -84,6 +84,8 @@ text = re.sub(r'(?m)^location = ".*"$', 'location = "@LOCATION@"', text)
 text = re.sub(r'(?m)^elevenlabs_voice_id = ".*"$', 'elevenlabs_voice_id = "@ELEVENLABS_VOICE_ID@"', text)
 # the cute mode's engine follows whether an ElevenLabs key was given at install
 text = re.sub(r'(?m)^engine = "elevenlabs"$', 'engine = "@CUTE_ENGINE@"', text)
+# personal: speech through a blocked nose (voice/nasal.py) is opt-in for everyone else
+text = re.sub(r'(?m)^blocked_nose = true$', 'blocked_nose = false', text)
 open(dest, "w").write(text)
 EOF
 

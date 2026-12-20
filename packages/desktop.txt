@@ -1,6 +1,6 @@
 # Always installed. The Hyprland desktop: compositor, lock screen, island, notifications,
 # wallpaper, login screen, audio (with the EasyEffects speaker preset), fonts, theming.
-hyprland hyprlock hyprshot hyprsunset uwsm xdg-desktop-portal-hyprland
+hyprland hyprlock hypridle hyprshot hyprsunset uwsm xdg-desktop-portal-hyprland
 quickshell swaync awww grim slurp wtype wofi brightnessctl wlrctl
 polkit-kde-agent qt5-wayland qt6-wayland qt6-imageformats qt6-virtualkeyboard qt6-svg qt6-5compat qt6-multimedia-ffmpeg
 nwg-look sddm thunar dolphin
