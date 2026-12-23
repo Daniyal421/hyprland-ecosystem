@@ -26,6 +26,80 @@ My whole Arch + Hyprland setup, installable on a fresh machine with one script:
   and saves restored from your own drive (see below)
 - All my apps, in groups you can pick: everyday apps, development, gaming, COSMIC
 
+## Screenshots
+
+Everything below is from this setup running on a laptop (1920×1080), wallpaper `clouds-2.png`. A few personal details (Wi-Fi name, city, username, local IP) are blurred.
+
+### Desktop and audio bars
+
+The liquid-glass bars appear only on an empty workspace and take their colours from the wallpaper.
+
+| | |
+|---|---|
+| <img src="docs/screenshots/desktop-audio-bars.webp" alt="Empty desktop: bars moving with the music"> | <img src="docs/screenshots/desktop-with-window.webp" alt="A window open: the bars fade away"> |
+| *Empty desktop: bars moving with the music* | *A window open: the bars fade away* |
+| <img src="docs/screenshots/audio-bars-light-wallpaper.webp" alt="Light wallpaper: deep teal glass, dark rims"> | <img src="docs/screenshots/audio-bars-dark-wallpaper.webp" alt="Dark blue wallpaper: warm amber glass"> |
+| *Light wallpaper: deep teal glass, dark rims* | *Dark blue wallpaper: warm amber glass* |
+
+### Tide island
+
+| | |
+|---|---|
+| <img src="docs/screenshots/island-pill.webp" alt="Resting pill: weather, clock, music"> | <img src="docs/screenshots/island-status-strip.webp" alt="Status strip: CPU, RAM, music, volume, weather, battery"> |
+| *Resting pill: weather, clock, music* | *Status strip: CPU, RAM, music, volume, weather, battery* |
+| <img src="docs/screenshots/island-now-playing.webp" alt="Now playing"> | <img src="docs/screenshots/island-player.webp" alt="Player with album art and controls"> |
+| *Now playing* | *Player with album art and controls* |
+| <img src="docs/screenshots/island-timer.webp" alt="Timer"> | <img src="docs/screenshots/island-weather.webp" alt="Weather"> |
+| *Timer* | *Weather* |
+| <img src="docs/screenshots/island-calendar.webp" alt="Calendar"> | <img src="docs/screenshots/island-control-centre.webp" alt="Control centre: Wi-Fi, Bluetooth, display, sound"> |
+| *Calendar* | *Control centre: Wi-Fi, Bluetooth, display, sound* |
+| <img src="docs/screenshots/island-power-menu.webp" alt="Power menu"> | <img src="docs/screenshots/island-notification-history.webp" alt="Notification history"> |
+| *Power menu* | *Notification history* |
+| <img src="docs/screenshots/island-wallpaper-picker.webp" alt="Wallpaper picker"> | <img src="docs/screenshots/island-app-launcher.webp" alt="App launcher"> |
+| *Wallpaper picker* | *App launcher* |
+| <img src="docs/screenshots/island-file-shelf.webp" alt="File shelf (drop files here)"> | <img src="docs/screenshots/workspace-overview.webp" alt="Workspace overview (SUPER+Tab)"> |
+| *File shelf (drop files here)* | *Workspace overview (SUPER+Tab)* |
+| <img src="docs/screenshots/osd-volume.webp" alt="Volume change"> | <img src="docs/screenshots/osd-brightness.webp" alt="Brightness change"> |
+| *Volume change* | *Brightness change* |
+
+### Notifications (swaync)
+
+| | |
+|---|---|
+| <img src="docs/screenshots/notification-popup.webp" alt="A notification arriving"> | <img src="docs/screenshots/swaync-control-centre.webp" alt="swaync panel: toggles, media, sliders, history"> |
+| *A notification arriving* | *swaync panel: toggles, media, sliders, history* |
+
+### NEXUS
+
+| | |
+|---|---|
+| <img src="docs/screenshots/nexus-chat.webp" alt="Sidebar: chat"> | <img src="docs/screenshots/nexus-commands.webp" alt="Sidebar: things you can say"> |
+| *Sidebar: chat* | *Sidebar: things you can say* |
+| <img src="docs/screenshots/nexus-settings.webp" alt="Sidebar: settings and model picker"> | <img src="docs/screenshots/keybind-viewer.webp" alt="Keybind viewer (SUPER + /)"> |
+| *Sidebar: settings and model picker* | *Keybind viewer (SUPER + /)* |
+
+### Lock screen, login screen, boot menu
+
+| | |
+|---|---|
+| <img src="docs/screenshots/lock-screen.webp" alt="Lock screen (hyprlock) with the song playing"> | <img src="docs/screenshots/login-idle.webp" alt="Login screen (Nimbus SDDM)"> |
+| *Lock screen (hyprlock) with the song playing* | *Login screen (Nimbus SDDM)* |
+| <img src="docs/screenshots/login-typing.webp" alt="Login: typing the password"> | <img src="docs/screenshots/login-wrong-password.webp" alt="Login: wrong password"> |
+| *Login: typing the password* | *Login: wrong password* |
+| <img src="docs/screenshots/login-caps-lock.webp" alt="Login: caps lock warning"> | <img src="docs/screenshots/login-session-menu.webp" alt="Login: session picker"> |
+| *Login: caps lock warning* | *Login: session picker* |
+| <img src="docs/screenshots/boot-menu.webp" alt="Boot menu (Nimbus GRUB) counting down"> | <img src="docs/screenshots/boot-menu-selected.webp" alt="Boot menu: another entry selected"> |
+| *Boot menu (Nimbus GRUB) counting down* | *Boot menu: another entry selected* |
+
+The login screens are rendered from the real theme offscreen with Qt. The boot menus are laid out from the theme's own `theme.txt`, artwork and fonts, since GRUB can't be captured from a running system.
+
+### Apps
+
+| | |
+|---|---|
+| <img src="docs/screenshots/btop.webp" alt="btop"> | <img src="docs/screenshots/thunar.webp" alt="Thunar with the Colloid-Dark theme"> |
+| *btop* | *Thunar with the Colloid-Dark theme* |
+
 ## Install on a fresh machine
 
 1. Run `archinstall`. Pick the **minimal** profile (or Hyprland), **NetworkManager** for
