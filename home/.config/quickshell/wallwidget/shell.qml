@@ -122,7 +122,7 @@ ShellRoot {
                     height: parent.height * 0.45
                     gradient: Gradient {
                         GradientStop { position: 0; color: "transparent" }
-                        GradientStop { position: 1; color: Qt.rgba(root.glow.r, root.glow.g, root.glow.b, 0.08) }
+                        GradientStop { position: 1; color: Qt.rgba(root.glow.r, root.glow.g, root.glow.b, 0.16) }
                     }
                 }
 

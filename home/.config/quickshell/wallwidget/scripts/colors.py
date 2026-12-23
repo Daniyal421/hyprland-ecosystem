@@ -58,7 +58,7 @@ def analyse(path, sw, sh):
             if cs < 0.10 or cl < 0.08 or cl > 0.95:
                 continue
             gap = hue_gap(ch, sh_) if ss > 0.08 else 0.35
-            cands.append((weight * (count / total) ** 0.5 * cs * (0.5 + 1.6 * gap), ch, cs))
+            cands.append((weight * (count / total) ** 0.5 * cs * (0.2 + 3.0 * gap), ch, cs))
     cands.sort(reverse=True)
 
     if cands:
@@ -68,8 +68,14 @@ def analyse(path, sw, sh):
     nxt = next(((ch, cs) for _, ch, cs in cands[1:] if 0.06 < hue_gap(ch, h1) < 0.35), None)
     h2, s2 = nxt if nxt else ((h1 + 0.08) % 1.0, s1)
 
-    sat = lambda s: max(0.55, min(0.92, s * 1.6))
-    lo_l, hi_l = (0.58, 0.74) if dark else (0.42, 0.55)
+    # keep the main hue well away from the strip's own hue
+    if ss > 0.08 and hue_gap(h1, sh_) < 0.15:
+        h1 = (sh_ + 0.5) % 1.0
+    if ss > 0.08 and hue_gap(h2, sh_) < 0.12:
+        h2 = (h1 + 0.08) % 1.0
+    # strong saturation, lightness pushed away from the strip's luma
+    sat = lambda s: max(0.72, min(0.95, s * 1.8))
+    lo_l, hi_l = (0.66, 0.80) if dark else (0.34, 0.44)
     return {
         "low": hexc(colorsys.hls_to_rgb(h1, lo_l, sat(s1))),
         "high": hexc(colorsys.hls_to_rgb(h2, hi_l, sat(s2))),
@@ -85,7 +91,7 @@ def main():
     if not os.path.isfile(path):
         print(json.dumps(FALLBACK))
         return
-    key = "%s|%d|%dx%d|v1" % (path, int(os.path.getmtime(path)), sw, sh)
+    key = "%s|%d|%dx%d|v2" % (path, int(os.path.getmtime(path)), sw, sh)
     cache = os.path.expanduser("~/.cache/wallwidget/colors.json")
     try:
         with open(cache) as f:

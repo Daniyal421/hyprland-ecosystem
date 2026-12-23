@@ -9,21 +9,31 @@ Item {
     property bool light: false          // light wallpaper: stronger rim, deeper tint
 
     readonly property real r: width / 2
-    readonly property real rimA: light ? 0.80 : 0.55
+    readonly property real rimA: light ? 0.85 : 0.70
 
     function a(c, alpha) { return Qt.rgba(c.r, c.g, c.b, alpha) }
+
+    // separation halo: a thin dark (light wallpaper) or soft black (dark) outline
+    Rectangle {
+        anchors.fill: parent
+        anchors.margins: -1.5
+        radius: bar.r + 1.5
+        color: "transparent"
+        border.width: 1.5
+        border.color: bar.light ? Qt.rgba(0, 0, 0, 0.45) : Qt.rgba(0, 0, 0, 0.30)
+    }
 
     // body: tinted glass, clearer at the top, richer at the base
     Rectangle {
         anchors.fill: parent
         radius: bar.r
         gradient: Gradient {
-            GradientStop { position: 0.0; color: bar.a(bar.tintHigh, bar.light ? 0.20 : 0.14) }
-            GradientStop { position: 0.6; color: bar.a(Qt.tint(bar.tintHigh, bar.a(bar.tintLow, 0.5)), bar.light ? 0.20 : 0.14) }
-            GradientStop { position: 1.0; color: bar.a(bar.tintLow, bar.light ? 0.34 : 0.26) }
+            GradientStop { position: 0.0; color: bar.a(bar.tintHigh, bar.light ? 0.50 : 0.36) }
+            GradientStop { position: 0.6; color: bar.a(Qt.tint(bar.tintHigh, bar.a(bar.tintLow, 0.5)), bar.light ? 0.52 : 0.40) }
+            GradientStop { position: 1.0; color: bar.a(bar.tintLow, bar.light ? 0.70 : 0.62) }
         }
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, bar.rimA * 0.75)
+        border.width: 1.5
+        border.color: bar.light ? bar.a(Qt.darker(bar.tintLow, 1.6), 0.85) : Qt.rgba(1, 1, 1, 0.80)
     }
 
     // lens: light bends into both edges, centre stays clear
@@ -48,7 +58,7 @@ Item {
         radius: bar.r - 1.5
         gradient: Gradient {
             GradientStop { position: 0.0; color: "transparent" }
-            GradientStop { position: 1.0; color: bar.a(Qt.lighter(bar.tintLow, 1.35), 0.45) }
+            GradientStop { position: 1.0; color: bar.a(Qt.lighter(bar.tintLow, 1.35), 0.75) }
         }
     }
 
