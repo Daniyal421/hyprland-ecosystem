@@ -9,19 +9,18 @@ small_talk_gap_minutes = 25
 small_talk_hours = "09:00-01:00"
 
 [general]
-personality = "sophisticated"
+personality = "femboy"
 
 [voice]
-# m sounds like b, n like d through a blocked nose; NEXUS undoes that (voice/nasal.py)
 blocked_nose = false
 
 [voice.tts]
-kokoro_voice = "af_heart"
+kokoro_voice = "af_heart*0.6+af_bella*0.3+am_puck*0.1"
 speed = 1.0
 pitch = 0.0
 engine = "@NORMAL_ENGINE@"
-supertonic_voice = "F1"
-kitten_voice = "danny"
+supertonic_voice = "F2"
+kitten_voice = "danny*0.5+serena*0.5"
 elevenlabs_voice_id = "onwK4e9ZLuTAKqWW03F9"
 local_fallback = "kokoro"
 
@@ -30,7 +29,7 @@ executable = "~/whisper.cpp/build-cuda/bin/whisper-cli"
 model_path = "~/whisper.cpp/models/ggml-small.en-q5_1.bin"
 
 [modes]
-current = "normal"
+current = "cute"
 
 [modes.cute]
 elevenlabs_voice_id = "@ELEVENLABS_VOICE_ID@"
@@ -41,11 +40,10 @@ pitch = 0.0
 speed = 1.0
 
 [modes.normal]
-# a refined British AI butler who calls you Sir, with ElevenLabs' "Daniel" voice
 personality = "sophisticated"
 engine = "@NORMAL_ENGINE@"
 elevenlabs_voice_id = "onwK4e9ZLuTAKqWW03F9"
-kokoro_voice = "af_heart"
+kokoro_voice = "bm_george"
 
 [notifications]
 muted = false
