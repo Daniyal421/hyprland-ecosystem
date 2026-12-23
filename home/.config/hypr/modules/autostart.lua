@@ -14,5 +14,6 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("hypridle") -- lock after 5 min away (~/.config/hypr/hypridle.conf)
 	hl.exec_cmd("easyeffects --service-mode -w") -- laptop speaker preset (EQ, bass enhancer, limiter), auto-loads on the speakers only
 	hl.exec_cmd("awww-daemon")
+	hl.exec_cmd("qs -p ~/.config/quickshell/wallwidget") -- audio bars on the bare desktop, themed from the wallpaper
 	hl.exec_cmd("hyprpm reload -n")
 end)

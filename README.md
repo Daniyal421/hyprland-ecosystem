@@ -10,6 +10,9 @@ My whole Arch + Hyprland setup, installable on a fresh machine with one script:
 - **Tide island** (my customised fork) and **swaync** with its quick toggles
 - **NEXUS**, the voice assistant: cloned from its own repo, with whisper.cpp built for
   the GPU and all the speech, voice and language models
+- **Desktop audio bars**: liquid-glass bars across the bottom half of an empty desktop that
+  move with whatever is playing (cava). They hide when a window is open and take their
+  colours from the current wallpaper, re-tinting when it changes
 - **EasyEffects** speaker preset (stops the laptop speakers tearing), PipeWire tweaks
 - **Boot menu + login screen (Nimbus)**: my own GRUB and SDDM themes that match the lock
   screen: your wallpaper behind frosted glass, the same big clock and password pill, and
