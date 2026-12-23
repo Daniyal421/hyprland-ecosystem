@@ -59,6 +59,8 @@ The liquid-glass bars appear only on an empty workspace and take their colours f
 | *Wallpaper picker* | *App launcher* |
 | <img src="docs/screenshots/island-file-shelf.webp" alt="File shelf (drop files here)"> | <img src="docs/screenshots/workspace-overview.webp" alt="Workspace overview (SUPER+Tab)"> |
 | *File shelf (drop files here)* | *Workspace overview (SUPER+Tab)* |
+| <img src="docs/screenshots/island-clipboard.webp" alt="Clipboard history (SUPER+V)"> | <img src="docs/screenshots/island-clipboard-preview.webp" alt="Clipboard: image preview"> |
+| *Clipboard history (SUPER+V)* | *Clipboard: image preview* |
 | <img src="docs/screenshots/osd-volume.webp" alt="Volume change"> | <img src="docs/screenshots/osd-brightness.webp" alt="Brightness change"> |
 | *Volume change* | *Brightness change* |
 
