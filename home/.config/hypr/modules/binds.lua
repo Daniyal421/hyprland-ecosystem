@@ -29,6 +29,9 @@ hl.bind("" .. " Print", hl.dsp.exec_cmd("hyprshot -m region"))
 hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("~/.config/hypr/scripts/keybinds.py"))
 hl.bind(mainMod .. " + F1",    hl.dsp.exec_cmd("~/.config/hypr/scripts/keybinds.py"))
 
+-- Boot menu + login screen (Nimbus) follow the wallpaper
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("~/.local/share/nimbus-boot/sync.sh"))  -- Re-colour the boot menu and login screen to the wallpaper
+
 --Tide Island
 hl.bind("SUPER + Tab", hl.dsp.exec_cmd("/usr/bin/quickshell ipc --any-display -p /usr/share/tide-island call overview toggle"))
 hl.bind("SUPER + Right", hl.dsp.exec_cmd("/usr/bin/quickshell ipc --any-display -p /usr/share/tide-island call tide swipeRight"))

@@ -15,6 +15,7 @@ Generated from `~/.config/hypr/modules/binds.lua` by `~/.config/hypr/scripts/key
 | `Print` | Screenshot a region |
 | `SUPER + /` | Show all keybinds (this list) |
 | `SUPER + F1` | Show all keybinds (this list) |
+| `SUPER + SHIFT + W` | Re-colour the boot menu and login screen to the wallpaper |
 | `SUPER + Tab` | Tide Island: workspace overview |
 | `SUPER + →` | Tide Island: swipe right  (also bound to something else) |
 | `SUPER + ←` | Tide Island: swipe left  (also bound to something else) |

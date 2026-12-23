@@ -11,8 +11,12 @@ My whole Arch + Hyprland setup, installable on a fresh machine with one script:
 - **NEXUS**, the voice assistant: cloned from its own repo, with whisper.cpp built for
   the GPU and all the speech, voice and language models
 - **EasyEffects** speaker preset (stops the laptop speakers tearing), PipeWire tweaks
-- **Themes, switched on at setup**: Colloid-Dark (GTK 3/4), Vivid-Glassy-Dark icons, the
-  Game Boy GRUB boot menu, SilentSDDM login screen, Ore UI for Prism Launcher
+- **Boot menu + login screen (Nimbus)**: my own GRUB and SDDM themes that match the lock
+  screen: your wallpaper behind frosted glass, the same big clock and password pill, and
+  accent colours taken from the wallpaper. **SUPER+SHIFT+W** (or "Nexus, sync my login
+  screen") re-colours both after you change wallpaper
+- **Themes, switched on at setup**: Colloid-Dark (GTK 3/4), Vivid-Glassy-Dark icons, Ore UI
+  for Prism Launcher
 - Wallpapers, fonts, Qt theming, kitty, fish + starship, fastfetch, btop, cava, mpv, Thunar,
   app shortcuts
 - **Games**: Steam, Wine, Eden, Prism Launcher, Sober (Roblox, from Flathub), and your games
@@ -46,7 +50,7 @@ side** (the default). Hyprland becomes a separate session; your desktop stays as
 
 | | Side by side |
 |---|---|
-| Login screen | Yours is kept (GDM, SDDM, LightDM…). Pick **Hyprland** in its session menu. With no login screen at all, SilentSDDM is offered |
+| Login screen | Yours is kept (GDM, SDDM, LightDM…). Pick **Hyprland** in its session menu. With no login screen at all, SDDM with Nimbus is offered |
 | Themes | Hyprland gets its own GTK settings database, so its dark theme and icons never change your other desktop's look, and your desktop's settings don't leak into Hyprland |
 | Shared config files | GTK 3/4 settings, the default cursor, default apps (`mimeapps.list`) and PipeWire tweaks are **not** touched |
 | Shell, boot menu | fish and the GRUB theme are asked with "no" as the default |
@@ -120,11 +124,13 @@ later backups copy only what changed. Keep the drive private: it holds your keys
 3. Copies `home/` into your home, filling in your home path and city, and recreates the
    symlinks listed in `home/.symlinks` (e.g. GTK 4 pointing at the theme).
 4. Turns the themes on: downloads the icon theme (a release file of this repo), sets GTK,
-   icons and cursor through gsettings, sets Prism's Ore UI theme, and installs the Game Boy
-   GRUB theme (backs up `/etc/default/grub`, then runs `grub-mkconfig`).
+   icons and cursor through gsettings, sets Prism's Ore UI theme, and builds the Nimbus GRUB
+   theme from your wallpaper (backs up `/etc/default/grub`, then runs `grub-mkconfig`). If the
+   machine boots unified kernel images only (no initramfs in `/boot`), it also replaces GRUB's
+   `10_linux` entries, which can't boot there, with themed UKI entries.
 5. Installs Sober from Flathub and restores your games and app data from the backup drive.
-6. Enables NetworkManager, Bluetooth, power profiles, Ollama, SDDM with SilentSDDM
-   (pinned version); optionally CUPS, Docker, fish as your shell.
+6. Enables NetworkManager, Bluetooth, power profiles, Ollama, SDDM with the Nimbus login
+   screen; optionally CUPS, Docker, fish as your shell.
 7. NEXUS: clones it, makes its Python environment, builds whisper.cpp (CUDA on NVIDIA),
    downloads the whisper, Piper and Kokoro models and the Ollama models
    (`qwen3:4b-instruct`, `qwen2.5-coder:3b`, `nomic-embed-text`, `gemma3:4b`), writes
@@ -148,8 +154,7 @@ later backups copy only what changed. Keep the drive private: it holds your keys
 | `backup-data.sh` | Copies games and app data to your own drive |
 | `packages/*.txt` | Package groups (official and AUR mixed; the installer sorts them) |
 | `home/` | Copied into `~`: `.config/` (Hyprland, swaync, kitty, fish, island settings…), `.local/share/` (island fork, EasyEffects presets), `Pictures/Wallpapers/` |
-| `system/sddm.conf` | Login screen config, copied to `/etc/sddm.conf` |
-| `system/grub/themes/gameboy` | The GRUB boot menu theme |
+| `home/.local/share/nimbus-boot` | Nimbus GRUB + SDDM theme source; `install.sh` there builds it from the wallpaper (`--sync` re-colours, `--revert` undoes) |
 | `home/.symlinks` | Symlinks to recreate (path, then target) |
 | Release `assets` | `Vivid-Glassy-Dark-Icons.tar.zst` (too big for git) |
 | `templates/nexus-config.toml` | NEXUS's config, filled in with your answers |

@@ -1,0 +1,34 @@
+#! /bin/sh
+# Nimbus: one menu entry per unified kernel image in /boot/EFI/Linux, tagged --class arch so
+# the GRUB theme shows the Arch icon (GRUB's bare `uki` command gives entries no class).
+set -e
+ESP=""
+for d in /boot /efi /boot/efi; do
+    for f in "$d"/EFI/Linux/*.efi; do [ -e "$f" ] && ESP=$d; break; done
+    [ -n "$ESP" ] && break
+done
+[ -n "$ESP" ] || exit 0
+[ -d /sys/firmware/efi ] || exit 0
+uuid=$(findmnt -no UUID "$ESP")
+[ -n "$uuid" ] || uuid=$(grub-probe --target=fs_uuid "$ESP")
+echo 'if [ "$grub_platform" = "efi" ]; then'
+for f in "$ESP"/EFI/Linux/*.efi; do
+    [ -e "$f" ] || continue
+    n=$(basename "$f" .efi)
+    k=${n#arch-}
+    case "$k" in
+        *-fallback) title="Arch Linux (${k%-fallback}, fallback)" ;;
+        *)          title="Arch Linux ($k)" ;;
+    esac
+    echo "Found UKI: $f" >&2
+    cat <<ENTRY
+  menuentry '$title' --class arch --class gnu-linux --class os --id 'uki-$n' {
+    insmod part_gpt
+    insmod fat
+    insmod chain
+    search --no-floppy --fs-uuid --set=root $uuid
+    chainloader /EFI/Linux/$n.efi
+  }
+ENTRY
+done
+echo 'fi'

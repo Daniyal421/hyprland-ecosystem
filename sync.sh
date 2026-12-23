@@ -20,7 +20,7 @@ CONFIGS=(
     mimeapps.list user-dirs.dirs user-dirs.locale
     systemd/user/pipewire-pulse.service.d
 )
-SHARE=(tide-island-cooked easyeffects applications PrismLauncher/themes PrismLauncher/iconthemes)
+SHARE=(tide-island-cooked nimbus-boot easyeffects applications PrismLauncher/themes PrismLauncher/iconthemes)
 ICONS_RELEASE_TAG="assets"   # the big icon theme is a GitHub release download, not in git
 ICONS_THEME="Vivid-Glassy-Dark-Icons"
 
@@ -63,16 +63,13 @@ if [[ -d "$ME/Ore-UI-theme-pack" ]]; then
     done
 fi
 
-say "GRUB theme"
-rm -rf "$REPO/system/grub"
-[[ -r /boot/grub/themes/gameboy/theme.txt ]] && copy /boot/grub/themes/gameboy "$REPO/system/grub/themes/gameboy"
+# Nimbus (GRUB + SDDM theme) travels as source in home/.local/share/nimbus-boot and is built
+# from the wallpaper at install time; its build output and local backups stay out of git.
+rm -rf "$H/.local/share/nimbus-boot/build" "$H/.local/share/nimbus-boot/backup"
 
 say "Wallpapers"
 copy "$ME/Pictures/Wallpapers" "$H/Pictures/Wallpapers"
 
-say "Login screen config"
-mkdir -p "$REPO/system"
-cp /etc/sddm.conf "$REPO/system/sddm.conf"
 
 say "NEXUS config template"
 mkdir -p "$REPO/templates"

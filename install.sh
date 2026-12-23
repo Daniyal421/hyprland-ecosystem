@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The whole desktop in one go, on a fresh Arch install (archinstall "minimal" or a bare
 # Hyprland one): packages, Hyprland config, the Tide island fork, swaync, EasyEffects
-# speaker preset, the SilentSDDM login screen, wallpapers, and NEXUS with its voice and
+# speaker preset, the Nimbus login screen (GRUB + SDDM), wallpapers, and NEXUS with its voice and
 # language models. Asks every question first, then runs unattended.
 #
 #   ./install.sh              interactive
@@ -21,7 +21,7 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 NEXUS_REPO="${NEXUS_REPO:-Daniyal421/NEXUS}"
 NEXUS_DIR="$HOME/NEXUS"
 WHISPER_DIR="$HOME/whisper.cpp"
-SILENT_SDDM_COMMIT="0dc4386"
+NIMBUS="$HOME/.local/share/nimbus-boot"   # GRUB + SDDM theme, built from the wallpaper (deployed with home/)
 # The island fork (home/.local/share/tide-island-cooked) is built on tide-island 1.0.39; newer
 # releases change the C++ plugin under it. Pinned to that AUR commit and held back from updates.
 TIDE_ISLAND_VERSION="1.0.39"
@@ -151,12 +151,12 @@ questions() {
         WANT_SDDM="${WANT_SDDM:-n}"
         [[ $WANT_SDDM == n ]] && echo "   ${c_dim}Keeping your $CURRENT_DM login screen; Hyprland shows up in its session list.${c_off}"
     elif [[ $COEXIST == y && "$CURRENT_DM" == sddm ]]; then
-        ask_yn WANT_SDDM "Restyle your SDDM login screen with SilentSDDM?" n
+        ask_yn WANT_SDDM "Restyle your SDDM login screen with Nimbus (matches the lock screen)?" n
     else
-        ask_yn WANT_SDDM "Use the SilentSDDM login screen (sets SDDM as the login manager)?" y
+        ask_yn WANT_SDDM "Use the Nimbus login screen (sets SDDM as the login manager)?" y
     fi
     if [[ -d /boot/grub ]] && command -v grub-mkconfig >/dev/null; then
-        ask_yn WANT_GRUB_THEME "Use the Game Boy boot menu theme (GRUB)?" "$keep"
+        ask_yn WANT_GRUB_THEME "Use the Nimbus boot menu theme (GRUB)?" "$keep"
     else
         WANT_GRUB_THEME=n
     fi
@@ -443,18 +443,11 @@ appearance() {
     fi
     ok "Prism Launcher: $PRISM_THEME"
 
-    if [[ $WANT_GRUB_THEME == y && -d "$REPO/system/grub/themes/gameboy" ]]; then
-        root mkdir -p /boot/grub/themes
-        root cp -r "$REPO/system/grub/themes/gameboy" /boot/grub/themes/
-        root cp /etc/default/grub "/etc/default/grub.bak-$STAMP"
-        if grep -qE '^#?GRUB_THEME=' /etc/default/grub; then
-            root sed -i -E 's|^#?GRUB_THEME=.*|GRUB_THEME="/boot/grub/themes/gameboy/theme.txt"|' /etc/default/grub
-        else
-            root sh -c 'echo GRUB_THEME=\"/boot/grub/themes/gameboy/theme.txt\" >> /etc/default/grub'
-        fi
-        root sed -i -E 's|^GRUB_TERMINAL_OUTPUT=console|#GRUB_TERMINAL_OUTPUT=console|' /etc/default/grub
-        if root grub-mkconfig -o /boot/grub/grub.cfg >>"$LOG" 2>&1; then ok "Game Boy boot menu (backup: /etc/default/grub.bak-$STAMP)"
-        else warn "grub-mkconfig failed; your old /etc/default/grub is at /etc/default/grub.bak-$STAMP"; fi
+    if [[ $WANT_GRUB_THEME == y && -x "$NIMBUS/install.sh" ]]; then
+        # Builds the theme from the wallpaper, backs up /etc/default/grub, runs grub-mkconfig.
+        # On UKI-only systems (no initramfs in /boot) it also swaps 10_linux for themed UKI entries.
+        if run bash "$NIMBUS/install.sh" --grub >>"$LOG" 2>&1; then ok "Nimbus boot menu (revert: $NIMBUS/install.sh --revert)"
+        else warn "the Nimbus boot menu didn't install; see $LOG (your old /etc/default/grub is at /etc/default/grub.bak-nimbus-*)"; fi
     fi
 }
 
@@ -504,16 +497,8 @@ system_setup() {
     run systemctl --user enable pipewire.socket pipewire-pulse.socket wireplumber.service >/dev/null 2>&1 || true
 
     if [[ $WANT_SDDM == y ]]; then
-        if [[ ! -d /usr/share/sddm/themes/silent ]]; then
-            local tmp; tmp="$(mktemp -d)"
-            run git clone https://github.com/uiriansan/SilentSDDM.git "$tmp/silent"
-            run git -C "$tmp/silent" checkout -q "$SILENT_SDDM_COMMIT"
-            root cp -r "$tmp/silent" /usr/share/sddm/themes/silent
-            rm -rf "$tmp"
-            ok "SilentSDDM theme installed"
-        fi
-        [[ -f /etc/sddm.conf ]] && root cp /etc/sddm.conf "/etc/sddm.conf.bak-$STAMP"
-        root cp "$REPO/system/sddm.conf" /etc/sddm.conf
+        if run bash "$NIMBUS/install.sh" --sddm >>"$LOG" 2>&1; then ok "Nimbus login screen"
+        else warn "the Nimbus login screen didn't install; see $LOG"; fi
         local current
         current="$(readlink /etc/systemd/system/display-manager.service 2>/dev/null || true)"
         if [[ -n "$current" && "$current" != *sddm* ]]; then
