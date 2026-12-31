@@ -1,0 +1,2 @@
+# The NEXUS phone app over Tailscale (asked during install).
+tailscale

@@ -34,6 +34,7 @@ Generated from `~/.config/hypr/modules/binds.lua` by `~/.config/hypr/scripts/key
 | `SUPER + A` | NEXUS: open / close the sidebar |
 | `SUPER + Space` | NEXUS: talk now |
 | `SUPER + X` | NEXUS: explain the selected text |
+| `SUPER + ALT + A` | NEXUS: Away mode (low power, screen off, NEXUS and agents keep running; unlock to come back) |
 | `SUPER + F` | Tide Island: show / hide the island  (also bound to something else) |
 | `SUPER + ←` | Focus the window left  (also bound to something else) |
 | `SUPER + →` | Focus the window right  (also bound to something else) |

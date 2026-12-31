@@ -54,6 +54,7 @@ local nexusIpc = "/usr/bin/quickshell ipc --any-display -p ~/NEXUS/nexus/ui/shel
 hl.bind("SUPER + A", hl.dsp.exec_cmd(nexusIpc .. "toggle"))
 hl.bind("SUPER + Space", hl.dsp.exec_cmd(nexusIpc .. "talk"))
 hl.bind("SUPER + X", hl.dsp.exec_cmd(nexusIpc .. "explain"))  -- explain the highlighted text
+hl.bind("SUPER + ALT + A", hl.dsp.exec_cmd("~/NEXUS/.venv/bin/nexus --away on"))  -- Away mode: low power, NEXUS keeps working (unlock to come back)
 hl.bind("SUPER + F", hl.dsp.exec_cmd("/usr/bin/quickshell ipc --any-display -p /usr/share/tide-island call island toggle"))
 
 -- Move focus with mainMod + arrow keys

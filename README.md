@@ -80,6 +80,12 @@ The liquid-glass bars appear only on an empty workspace and take their colours f
 | <img src="docs/screenshots/nexus-settings.webp" alt="Sidebar: settings and model picker"> | <img src="docs/screenshots/keybind-viewer.webp" alt="Keybind viewer (SUPER + /)"> |
 | *Sidebar: settings and model picker* | *Keybind viewer (SUPER + /)* |
 
+**Phone app and Away mode.** Asked during install: NEXUS's iPhone app over Tailscale (installs
+`tailscale`; then `sudo tailscale up` and `nexus --setup-phone`), and Phonon 2.5 offline speech
+recognition. `SUPER + ALT + A` puts the laptop in Away mode: power-saver, screen off and locked,
+NEXUS and its agents still working for your phone. The lock screen line shows it. Unlock to come
+back. See NEXUS's [docs/PHONE.md](https://github.com/Daniyal421/NEXUS/blob/master/docs/PHONE.md).
+
 ### Lock screen, login screen, boot menu
 
 | | |

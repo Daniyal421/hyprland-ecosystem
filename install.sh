@@ -164,6 +164,8 @@ questions() {
     ask_yn WANT_NEXUS  "Set up NEXUS (clones it from GitHub, builds whisper.cpp, downloads ~9 GB of models)?" y
     if [[ $WANT_NEXUS == y ]]; then
         ask_yn WANT_EXTRA_MODELS "Also download your other Ollama models (${EXTRA_MODELS[*]}, ~15 GB)?" n
+        ask_yn WANT_PHONON "Use Phonon 2.5 speech recognition (offline, CPU, more accurate; ~2.4 GB)?" y
+        ask_yn WANT_PHONE  "NEXUS phone app over Tailscale (installs tailscale and starts tailscaled at boot)?" y
     fi
     echo
     echo "   ${c_dim}Games and app data (Smash + Eden saves and keys, Wine prefix, Sober, Minecraft) come"
@@ -265,6 +267,7 @@ packages() {
     [[ $WANT_DEV == y ]] && groups+=(dev)
     [[ $WANT_GAMING == y ]] && groups+=(gaming)
     [[ $WANT_COSMIC == y ]] && groups+=(cosmic)
+    [[ ${WANT_PHONE:-n} == y ]] && groups+=(phone)
 
     [[ $WANT_GAMING == y ]] && enable_multilib
     pacman_retry -Syu --noconfirm || die "Couldn't update the system (mirror trouble? try: sudo pacman -Syu)"
@@ -574,7 +577,7 @@ nexus_setup() {
     nexus_clone || return 0
 
     run uv venv --allow-existing --python /usr/bin/python3 "$NEXUS_DIR/.venv"
-    run uv pip install --python "$NEXUS_DIR/.venv/bin/python" -e "${NEXUS_DIR}[dev,voice,ui,vision,companion]"
+    run uv pip install --python "$NEXUS_DIR/.venv/bin/python" -e "${NEXUS_DIR}[dev,voice,ui,vision,companion,phone]"
     ok "Python environment ready"
 
     whisper_build
@@ -621,6 +624,15 @@ nexus_setup() {
     write_secret "$HOME/.config/nexus/hass-token" "${NEXUS_HASS_TOKEN:-}"
     unset ELEVENLABS_API_KEY NEXUS_CALENDAR_URL NEXUS_HASS_TOKEN
     ok "NEXUS configured (cute mode voice: $engine)"
+
+    if [[ "${WANT_PHONON:-n}" == y ]]; then
+        run "$NEXUS_DIR/.venv/bin/nexus" --setup-phonon --yes || warn "Phonon didn't install; whisper.cpp is used. Later: nexus --setup-phonon"
+    fi
+    if [[ "${WANT_PHONE:-n}" == y ]]; then
+        root systemctl enable --now tailscaled.service || warn "couldn't start tailscaled"
+        root tailscale set --operator="$USER" 2>/dev/null || true   # lets NEXUS run `tailscale serve` without sudo
+        ok "Tailscale installed. Next: sudo tailscale up (sign in), install Tailscale on the iPhone, then: nexus --setup-phone"
+    fi
 
     if run "$NEXUS_DIR/.venv/bin/nexus" --diagnose >>"$LOG" 2>&1; then
         ok "NEXUS self-check passed"
