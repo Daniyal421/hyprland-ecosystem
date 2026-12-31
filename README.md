@@ -86,6 +86,10 @@ recognition. `SUPER + ALT + A` puts the laptop in Away mode: power-saver, screen
 NEXUS and its agents still working for your phone. The lock screen line shows it. Unlock to come
 back. See NEXUS's [docs/PHONE.md](https://github.com/Daniyal421/NEXUS/blob/master/docs/PHONE.md).
 
+**Give it another name.** Say "call yourself Friday" (or run `nexus --rename Friday --also Fri,Jay`).
+It introduces itself by the new name, wakes to it, and the sidebar shows it. "also answer to Jay"
+and "stop answering to Jay" manage extra names.
+
 ### Lock screen, login screen, boot menu
 
 | | |
