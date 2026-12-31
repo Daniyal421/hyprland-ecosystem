@@ -1,3 +1,4 @@
 # Always installed. What NEXUS (the voice assistant) needs. ollama-cuda is added on NVIDIA.
 ollama python python-pip portaudio ffmpeg libnotify jq
+poppler zenity   # Memory library: PDF text, and the file picker on the Memory page
 claude-code
